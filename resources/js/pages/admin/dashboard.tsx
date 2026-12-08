@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link } from "@inertiajs/react";
 import {
     ArrowRight,
     BookOpen,
@@ -6,8 +6,9 @@ import {
     FilePlus2,
     GraduationCap,
     Plus,
+    Sparkles,
     UsersRound,
-} from 'lucide-react';
+} from "lucide-react";
 
 type Props = {
     stats: {
@@ -27,82 +28,94 @@ type Props = {
         course_url: string;
         enrolled_at: string;
     }[];
+    courses: {
+        id: number;
+        title: string;
+        slug: string;
+        summary: string;
+        level: string;
+        banner_url: string | null;
+    }[];
+    auth: { user: { name: string } };
 };
 
 const overviewCards = [
     {
-        key: 'users',
-        label: 'Total users',
+        key: "users",
+        label: "Total users",
         icon: UsersRound,
-        href: '/admin/users',
-        tint: 'bg-emerald-50 text-emerald-800',
+        href: "/admin/users",
+        tint: "bg-emerald-50 text-emerald-800",
     },
     {
-        key: 'courses',
-        label: 'Courses',
+        key: "courses",
+        label: "Courses",
         icon: BookOpen,
-        href: '/admin/catalog',
-        tint: 'bg-blue-50 text-blue-700',
+        href: "/admin/catalog",
+        tint: "bg-blue-50 text-blue-700",
     },
     {
-        key: 'lessons',
-        label: 'Lessons',
+        key: "lessons",
+        label: "Lessons",
         icon: FilePlus2,
-        href: '/admin/catalog',
-        tint: 'bg-violet-50 text-violet-700',
+        href: "/admin/catalog",
+        tint: "bg-violet-50 text-violet-700",
     },
     {
-        key: 'enrollments',
-        label: 'Enrollments',
+        key: "enrollments",
+        label: "Enrollments",
         icon: ClipboardList,
-        href: '/admin/enrollments',
-        tint: 'bg-amber-50 text-amber-700',
+        href: "/admin/enrollments",
+        tint: "bg-amber-50 text-amber-700",
     },
 ] as const;
 
-export default function AdminDashboard({ stats, recentEnrollments }: Props) {
+function formatDayAndDate(date = new Date()): string {
+    return new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    }).format(date);
+    // Example output: "Tuesday, December 8, 2026"
+}
+
+function getTimeGreeting(date = new Date()): string {
+    const hour = date.getHours();
+
+    if (hour < 12) return "Good morning";
+    if (hour < 18) return "Good afternoon";
+    return "Good evening";
+}
+
+export default function AdminDashboard({
+    stats,
+    recentEnrollments,
+    courses,
+    auth,
+}: Props) {
+    const firstName = auth.user.name.split(" ")[0];
+    const greeting = getTimeGreeting();
+    const formattedDate = formatDayAndDate();
     return (
         <>
             <Head title="Admin dashboard" />
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
-                <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#123c2b] via-[#165536] to-[#207448] px-6 py-6 text-white sm:px-8 sm:py-7">
-                    <div
-                        aria-hidden="true"
-                        className="absolute -top-36 -right-8 size-72 rounded-full border-[42px] border-white/[0.05]"
-                    />
-                    <div className="relative flex flex-wrap items-end justify-between gap-6">
-                        <div>
-                            <p className="text-sm font-medium text-emerald-100">
-                                Administration
-                            </p>
-                            <h1 className="mt-1.5 text-3xl font-semibold tracking-tight sm:text-4xl">
-                                Dashboard
-                            </h1>
-                            <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50/80">
-                                Your overview of courses, people, and learner
-                                activity.
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap gap-3">
-                            <Link
-                                href="/admin/catalog"
-                                className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#174b33] shadow-sm transition hover:bg-emerald-50"
-                            >
-                                <Plus className="size-4" /> Create course
-                            </Link>
-                            <Link
-                                href="/admin/enrollments"
-                                className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/30 px-4 text-sm font-semibold text-white transition hover:bg-white/10"
-                            >
-                                Manage enrollments
-                            </Link>
-                        </div>
+            <div className="p-3">
+                <header className="">
+                    <div className="relative max-w-2xl p-2">
+                        <h1 className="text-[40px] font-semibold text-dark">
+                            {firstName
+                                ? `${greeting}, ${firstName}`
+                                : `${greeting} · University of the Visayas Lifelong Learning`}
+                        </h1>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            {formattedDate}
+                        </p>
                     </div>
-                </section>
-
+                </header>
                 <section
                     aria-label="LMS summary"
-                    className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+                    className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4 "
                 >
                     {overviewCards.map(
                         ({ key, label, icon: Icon, href, tint }) => (
@@ -111,17 +124,12 @@ export default function AdminDashboard({ stats, recentEnrollments }: Props) {
                                 href={href}
                                 className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.02] transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
                             >
-                                <span
-                                    className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tint}`}
-                                >
-                                    <Icon className="size-5" />
-                                </span>
                                 <span className="min-w-0 flex-1">
-                                    <span className="block text-2xl font-semibold tracking-tight text-slate-900">
-                                        {stats[key]}
-                                    </span>
                                     <span className="mt-0.5 block text-sm text-slate-500">
                                         {label}
+                                    </span>
+                                    <span className="block text-4xl font-semibold tracking-tight text-slate-900">
+                                        {stats[key]}
                                     </span>
                                 </span>
                                 <ArrowRight className="size-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-700" />
@@ -130,7 +138,45 @@ export default function AdminDashboard({ stats, recentEnrollments }: Props) {
                     )}
                 </section>
 
-                <section className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(260px,0.8fr)]">
+                <section className="mt-7">
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        {courses.map((course) => (
+                            <Link
+                                key={course.id}
+                                href={`/courses/${course.slug}`}
+                                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg"
+                            >
+                                <div className="relative h-28 overflow-hidden bg-gradient-to-br from-emerald-100 to-teal-50">
+                                    {course.banner_url ? (
+                                        <img
+                                            src={course.banner_url}
+                                            alt=""
+                                            className="size-full object-cover transition duration-300 group-hover:scale-105"
+                                        />
+                                    ) : (
+                                        <BookOpen className="absolute left-4 bottom-4 size-7 text-emerald-800/40" />
+                                    )}
+                                    <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2 py-1 text-[9px] font-bold text-emerald-800">
+                                        Micro-credential Course
+                                    </span>
+                                </div>
+                                <div className="p-4">
+                                    <p className="text-[10px] font-bold tracking-wide text-emerald-700 uppercase">
+                                        Self-paced · {course.level}
+                                    </p>
+                                    <h3 className="mt-1.5 line-clamp-2 text-sm font-semibold leading-5 text-slate-900 group-hover:text-emerald-800">
+                                        {course.title}
+                                    </h3>
+                                    <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">
+                                        {course.summary}
+                                    </p>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="mt-7 grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(260px,0.8fr)]">
                     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.02]">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                             <div>
@@ -161,7 +207,7 @@ export default function AdminDashboard({ stats, recentEnrollments }: Props) {
                                                     .split(/\s+/)
                                                     .map((part) => part[0])
                                                     .slice(0, 2)
-                                                    .join('')
+                                                    .join("")
                                                     .toUpperCase()}
                                             </span>
                                             <div className="min-w-0">
@@ -230,7 +276,7 @@ export default function AdminDashboard({ stats, recentEnrollments }: Props) {
                                         Manage users
                                     </span>
                                     <span className="mt-0.5 block text-xs text-slate-500">
-                                        {stats.students} students ·{' '}
+                                        {stats.students} students ·{" "}
                                         {stats.teachers} teachers
                                     </span>
                                 </span>
@@ -248,7 +294,7 @@ export default function AdminDashboard({ stats, recentEnrollments }: Props) {
                                         Learning catalog
                                     </span>
                                     <span className="mt-0.5 block text-xs text-slate-500">
-                                        {stats.modules} course modules ·{' '}
+                                        {stats.modules} course modules ·{" "}
                                         {stats.courses} courses
                                     </span>
                                 </span>
@@ -278,7 +324,7 @@ export default function AdminDashboard({ stats, recentEnrollments }: Props) {
                                     Learning content
                                 </span>
                                 <span className="mt-0.5 block text-xs text-emerald-800/70">
-                                    {stats.lessons} lessons across{' '}
+                                    {stats.lessons} lessons across{" "}
                                     {stats.courses} courses
                                 </span>
                             </span>

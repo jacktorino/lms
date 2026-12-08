@@ -8,6 +8,7 @@ use App\Models\CourseEnrollment;
 use App\Models\CourseSection;
 use App\Models\Lesson;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -37,6 +38,20 @@ class DashboardController extends Controller
                     'course' => $enrollment->course->title,
                     'course_url' => route('courses.show', $enrollment->course),
                     'enrolled_at' => $enrollment->enrolled_at->toDateString(),
+                ])
+                ->all(),
+            'courses' => Course::query()
+                ->where('access_status', 'open')
+                ->orderByDesc('created_at')
+                ->limit(4)
+                ->get()
+                ->map(fn (Course $course): array => [
+                    'id' => $course->id,
+                    'title' => $course->title,
+                    'slug' => $course->slug,
+                    'summary' => $course->summary,
+                    'level' => $course->level,
+                    'banner_url' => $course->banner_path ? Storage::disk('public')->url($course->banner_path) : null,
                 ])
                 ->all(),
         ]);
