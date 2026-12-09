@@ -141,3 +141,43 @@
         @apply bg-background text-foreground;
     }
 }
+
+
+/* =====================================
+   GLOBAL THEME SPREAD ANIMATION
+===================================== */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+    animation: theme-spread 1500ms ease-in-out;
+}
+
+@keyframes theme-spread {
+    from {
+        clip-path: circle(
+            0% at var(--theme-x, 50%) var(--theme-y, 50%)
+        );
+    }
+
+    to {
+        clip-path: circle(
+            150% at var(--theme-x, 50%) var(--theme-y, 50%)
+        );
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-new(root) {
+        animation-duration: 0.01ms;
+    }
+}

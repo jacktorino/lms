@@ -2,6 +2,7 @@ import { usePage } from "@inertiajs/react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import type { BreadcrumbItem as BreadcrumbItemType } from "@/types";
+import { ThemeToggle } from "./theme-toggle";
 
 type BreadcrumbPageProps = {
     course?: {
@@ -64,6 +65,7 @@ export function AppSidebarHeader({
                 <SidebarTrigger className="-ml-1" />
                 {/* <Breadcrumbs breadcrumbs={pageBreadcrumbs} /> */}
             </div>
+             <ThemeToggle />
         </header>
     );
 }
