@@ -19,7 +19,7 @@ type Props = {
 };
 
 const fieldClass =
-    'mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10';
+    'mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10';
 
 export default function EnrollmentsPage({
     students,
@@ -53,17 +53,17 @@ export default function EnrollmentsPage({
             <Head title="Manage enrollments" />
             <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 lg:px-10">
                 <div className="flex items-start gap-4">
-                    <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-primary">
                         <ClipboardList className="size-6" />
                     </span>
                     <div>
-                        <p className="text-sm font-semibold text-emerald-800">
+                        <p className="text-sm font-semibold text-primary">
                             Administration
                         </p>
-                        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">
+                        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
                             Enrollments
                         </h1>
-                        <p className="mt-2 text-sm text-slate-500">
+                        <p className="mt-2 text-sm text-muted-foreground">
                             Assign students to courses and review existing
                             enrollment records.
                         </p>
@@ -72,9 +72,9 @@ export default function EnrollmentsPage({
 
                 <form
                     onSubmit={enroll}
-                    className="mt-7 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+                    className="mt-7 grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
                 >
-                    <label className="text-sm font-medium text-slate-700">
+                    <label className="text-sm font-medium text-foreground">
                         Student
                         <select
                             required
@@ -92,12 +92,12 @@ export default function EnrollmentsPage({
                             ))}
                         </select>
                         {form.errors.user_id && (
-                            <span className="mt-1 block text-xs text-red-600">
+                            <span className="mt-1 block text-xs text-destructive">
                                 {form.errors.user_id}
                             </span>
                         )}
                     </label>
-                    <label className="text-sm font-medium text-slate-700">
+                    <label className="text-sm font-medium text-foreground">
                         Course
                         <select
                             required
@@ -115,7 +115,7 @@ export default function EnrollmentsPage({
                             ))}
                         </select>
                         {form.errors.course_id && (
-                            <span className="mt-1 block text-xs text-red-600">
+                            <span className="mt-1 block text-xs text-destructive">
                                 {form.errors.course_id}
                             </span>
                         )}
@@ -126,24 +126,24 @@ export default function EnrollmentsPage({
                             !students.length ||
                             !courses.length
                         }
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#174b33] px-5 text-sm font-semibold text-white hover:bg-[#103b28] disabled:opacity-50"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                     >
                         <UserPlus className="size-4" /> Enroll student
                     </button>
                 </form>
 
-                <section className="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                    <div className="border-b border-slate-100 px-5 py-4">
-                        <h2 className="font-semibold text-slate-900">
+                <section className="mt-7 overflow-hidden rounded-2xl border border-border bg-card">
+                    <div className="border-b border-border px-5 py-4">
+                        <h2 className="font-semibold text-foreground">
                             Enrolled students{' '}
-                            <span className="ml-1 text-sm font-normal text-slate-500">
+                            <span className="ml-1 text-sm font-normal text-muted-foreground">
                                 ({enrollments.length})
                             </span>
                         </h2>
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[700px] text-left text-sm">
-                            <thead className="bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                            <thead className="bg-background text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                                 <tr>
                                     <th className="px-5 py-3">Student</th>
                                     <th className="px-5 py-3">Course</th>
@@ -153,21 +153,21 @@ export default function EnrollmentsPage({
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-border">
                                 {enrollments.map((enrollment) => (
                                     <tr key={enrollment.id}>
                                         <td className="px-5 py-4">
-                                            <p className="font-semibold text-slate-900">
+                                            <p className="font-semibold text-foreground">
                                                 {enrollment.student}
                                             </p>
-                                            <p className="mt-0.5 text-xs text-slate-500">
+                                            <p className="mt-0.5 text-xs text-muted-foreground">
                                                 {enrollment.email}
                                             </p>
                                         </td>
-                                        <td className="px-5 py-4 text-slate-700">
+                                        <td className="px-5 py-4 text-foreground">
                                             {enrollment.course}
                                         </td>
-                                        <td className="px-5 py-4 text-slate-500">
+                                        <td className="px-5 py-4 text-muted-foreground">
                                             {enrollment.enrolled_at}
                                         </td>
                                         <td className="px-5 py-4 text-right">
@@ -177,7 +177,7 @@ export default function EnrollmentsPage({
                                                     remove(enrollment)
                                                 }
                                                 aria-label={`Remove ${enrollment.student} enrollment`}
-                                                className="inline-flex size-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-700"
+                                                className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                                             >
                                                 <Trash2 className="size-4" />
                                             </button>
@@ -188,7 +188,7 @@ export default function EnrollmentsPage({
                                     <tr>
                                         <td
                                             colSpan={4}
-                                            className="px-5 py-12 text-center text-slate-500"
+                                            className="px-5 py-12 text-center text-muted-foreground"
                                         >
                                             No enrollments to show.
                                         </td>

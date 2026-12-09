@@ -3,12 +3,14 @@ import {
     AlignCenter,
     AlignLeft,
     AlignRight,
+    ArrowLeft,
     ArrowRight,
     BookOpen,
     Bold,
     Check,
     ChevronDown,
     ChevronUp,
+    ClipboardCheck,
     CirclePlay,
     Clock3,
     Eraser,
@@ -45,19 +47,14 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import type { Course, CourseSection, Lesson } from '@/types/lms';
 
 type DocumentBlock = {
     id: number;
-    type: 'content' | 'divider' | 'image' | 'file';
+    type: 'content' | 'divider' | 'image' | 'file' | 'link';
     content?: string;
+    title?: string;
+    url?: string;
     file?: File;
     previewUrl?: string;
 };
@@ -130,14 +127,14 @@ function RichTextEditor({
     }
 
     const toolbarButton =
-        'inline-flex size-8 shrink-0 items-center justify-center rounded text-slate-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-700';
+        'inline-flex size-8 shrink-0 items-center justify-center rounded text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary';
 
     return (
-        <div className="overflow-hidden rounded border border-slate-300">
+        <div className="overflow-hidden rounded border border-border">
             <div
                 role="toolbar"
                 aria-label="Text formatting"
-                className="flex flex-wrap items-center gap-0.5 border-b border-slate-300 bg-slate-50 p-1"
+                className="flex flex-wrap items-center gap-0.5 border-b border-border bg-background p-1"
             >
                 <select
                     aria-label="Text style"
@@ -146,7 +143,7 @@ function RichTextEditor({
                         command('formatBlock', event.target.value)
                     }
                     onFocus={saveSelection}
-                    className="h-8 max-w-28 rounded border-0 bg-transparent px-1 text-xs text-slate-700 hover:bg-slate-200"
+                    className="h-8 max-w-28 rounded border-0 bg-transparent px-1 text-xs text-foreground hover:bg-muted"
                 >
                     <option value="p">Paragraph</option>
                     <option value="h1">Heading 1</option>
@@ -163,7 +160,7 @@ function RichTextEditor({
                         event.target.value = '';
                     }}
                     onFocus={saveSelection}
-                    className="h-8 max-w-24 rounded border-0 bg-transparent px-1 text-xs text-slate-700 hover:bg-slate-200"
+                    className="h-8 max-w-24 rounded border-0 bg-transparent px-1 text-xs text-foreground hover:bg-muted"
                 >
                     <option value="">Font</option>
                     <option value="Arial">Arial</option>
@@ -180,7 +177,7 @@ function RichTextEditor({
                         event.target.value = '';
                     }}
                     onFocus={saveSelection}
-                    className="h-8 w-16 rounded border-0 bg-transparent px-1 text-xs text-slate-700 hover:bg-slate-200"
+                    className="h-8 w-16 rounded border-0 bg-transparent px-1 text-xs text-foreground hover:bg-muted"
                 >
                     <option value="">Size</option>
                     <option value="2">Small</option>
@@ -188,7 +185,7 @@ function RichTextEditor({
                     <option value="4">Large</option>
                     <option value="5">Huge</option>
                 </select>
-                <span className="mx-1 h-6 border-l border-slate-300" />
+                <span className="mx-1 h-6 border-l border-border" />
                 <button
                     type="button"
                     title="Bold"
@@ -219,7 +216,7 @@ function RichTextEditor({
                 >
                     <Underline className="size-4" />
                 </button>
-                <span className="mx-1 h-6 border-l border-slate-300" />
+                <span className="mx-1 h-6 border-l border-border" />
                 <button
                     type="button"
                     title="Insert table"
@@ -285,7 +282,7 @@ function RichTextEditor({
                 >
                     <ListOrdered className="size-4" />
                 </button>
-                <span className="mx-1 h-6 border-l border-slate-300" />
+                <span className="mx-1 h-6 border-l border-border" />
                 <button
                     type="button"
                     title="Undo"
@@ -375,7 +372,7 @@ function RichTextEditor({
                 onKeyUp={saveSelection}
                 onMouseUp={saveSelection}
                 onBlur={saveSelection}
-                className="min-h-36 px-3 py-2 text-[15px] leading-7 text-slate-800 outline-none empty:before:text-slate-400 empty:before:content-['Write_your_content_here…'] [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:text-xl [&_h3]:font-semibold [&_li]:ml-6 [&_ol]:list-decimal [&_p]:mb-2 [&_table]:border-collapse [&_td]:border [&_td]:border-slate-300 [&_td]:p-2 [&_th]:border [&_th]:border-slate-300 [&_th]:p-2 [&_ul]:list-disc"
+                className="min-h-36 px-3 py-2 text-[15px] leading-7 text-foreground outline-none empty:before:text-muted-foreground empty:before:content-['Write_your_content_here…'] [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:text-xl [&_h3]:font-semibold [&_li]:ml-6 [&_ol]:list-decimal [&_p]:mb-2 [&_table]:border-collapse [&_td]:border [&_td]:border-border [&_td]:p-2 [&_th]:border [&_th]:border-border [&_th]:p-2 [&_ul]:list-disc"
             />
         </div>
     );
@@ -387,37 +384,46 @@ type Props = {
     lessons: Lesson[];
 };
 
+function isHttpUrl(value: string | undefined): boolean {
+    if (!value) return false;
+
+    try {
+        const url = new URL(value);
+        return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
 const colors: Record<
     string,
     { banner: string; icon: string; progress: string }
 > = {
     blue: {
-        banner: 'from-[#246344] via-[#174b33] to-[#102b20]',
-        icon: 'bg-emerald-100 text-emerald-800',
-        progress: 'bg-emerald-800',
+        banner: 'from-chart-1 via-chart-1/85 to-chart-1/70',
+        icon: 'bg-chart-1/10 text-chart-1',
+        progress: 'bg-chart-1',
     },
     orange: {
-        banner: 'from-[#246344] via-[#174b33] to-[#102b20]',
-        icon: 'bg-emerald-100 text-emerald-800',
-        progress: 'bg-emerald-800',
+        banner: 'from-chart-3 via-chart-3/85 to-chart-3/70',
+        icon: 'bg-chart-3/10 text-chart-3',
+        progress: 'bg-chart-3',
     },
     green: {
-        banner: 'from-[#246344] via-[#174b33] to-[#102b20]',
-        icon: 'bg-emerald-100 text-emerald-700',
-        progress: 'bg-emerald-800',
+        banner: 'from-chart-2 via-chart-2/85 to-chart-2/70',
+        icon: 'bg-chart-2/10 text-chart-2',
+        progress: 'bg-chart-2',
     },
     indigo: {
-        banner: 'from-[#246344] via-[#174b33] to-[#102b20]',
-        icon: 'bg-emerald-100 text-emerald-800',
-        progress: 'bg-emerald-800',
+        banner: 'from-chart-4 via-chart-4/85 to-chart-4/70',
+        icon: 'bg-chart-4/10 text-chart-4',
+        progress: 'bg-chart-4',
     },
 };
 export default function CoursePage({ course, lessons }: Props) {
     const { auth } = usePage<Props>().props;
     const isAdmin = auth.user?.role === 'admin';
-    const canManage =
-        (isAdmin || auth.user?.role === 'teacher') &&
-        (!course.settings?.completed || isAdmin);
+    const canManage = isAdmin;
     const settingsForm = useForm(
         course.settings ?? {
             access_status: 'open' as const,
@@ -436,6 +442,11 @@ export default function CoursePage({ course, lessons }: Props) {
             mastery_students_visible: true,
         },
     );
+    const courseDetailsForm = useForm({
+        title: course.title,
+        summary: course.summary,
+        level: course.level,
+    });
     const palette = colors[course.module?.color ?? 'indigo'] ?? colors.indigo;
     const firstUnfinished =
         lessons.find((lesson) => !lesson.completed) ?? lessons[0];
@@ -446,6 +457,7 @@ export default function CoursePage({ course, lessons }: Props) {
     const courseBannerInput = useRef<HTMLInputElement>(null);
     const [updatingCourseBanner, setUpdatingCourseBanner] = useState(false);
     const [courseSettingsOpen, setCourseSettingsOpen] = useState(false);
+    const [courseDetailsOpen, setCourseDetailsOpen] = useState(false);
     const [courseBannerError, setCourseBannerError] = useState<string | null>(
         null,
     );
@@ -460,9 +472,6 @@ export default function CoursePage({ course, lessons }: Props) {
     const [sectionTitle, setSectionTitle] = useState('');
     const [sectionDescription, setSectionDescription] = useState('');
     const [sectionBanner, setSectionBanner] = useState<File | null>(null);
-    const [sectionHiddenFromStudents, setSectionHiddenFromStudents] =
-        useState(false);
-    const [sectionForcedSequence, setSectionForcedSequence] = useState(false);
     const [sectionError, setSectionError] = useState<string | null>(null);
     const [savingSection, setSavingSection] = useState(false);
     const [editingSectionId, setEditingSectionId] = useState<number | null>(
@@ -473,10 +482,6 @@ export default function CoursePage({ course, lessons }: Props) {
     const [editSectionBanner, setEditSectionBanner] = useState<File | null>(
         null,
     );
-    const [editSectionHiddenFromStudents, setEditSectionHiddenFromStudents] =
-        useState(false);
-    const [editSectionForcedSequence, setEditSectionForcedSequence] =
-        useState(false);
     const [removeSectionBanner, setRemoveSectionBanner] = useState(false);
     const [sectionUpdateError, setSectionUpdateError] = useState<string | null>(
         null,
@@ -613,6 +618,33 @@ export default function CoursePage({ course, lessons }: Props) {
         setDocumentEditorOpen(true);
     }
 
+    function startCreatingWebLink(sectionId?: string) {
+        setCreatePanelOpen(false);
+        if (sections.length === 0) {
+            startCreatingSection();
+            return;
+        }
+
+        nextDocumentBlockId.current += 1;
+        setDocumentTitle('');
+        setDocumentSectionId(
+            sectionId ||
+                createContentSectionId ||
+                (sections[0] ? String(sections[0].id) : ''),
+        );
+        setDocumentHidden(false);
+        setDocumentBlocks([
+            {
+                id: nextDocumentBlockId.current,
+                type: 'link',
+                title: '',
+                url: '',
+            },
+        ]);
+        setDocumentError(null);
+        setDocumentEditorOpen(true);
+    }
+
     function addDocumentBlock(type: DocumentBlock['type']) {
         nextDocumentBlockId.current += 1;
         const id = nextDocumentBlockId.current;
@@ -622,6 +654,7 @@ export default function CoursePage({ course, lessons }: Props) {
                 id,
                 type,
                 ...(type === 'content' ? { content: '' } : {}),
+                ...(type === 'link' ? { title: '', url: '' } : {}),
             },
         ]);
         return id;
@@ -715,6 +748,23 @@ export default function CoursePage({ course, lessons }: Props) {
             setDocumentError('Add text to each content block before saving.');
             return;
         }
+        const isSingleLink =
+            documentBlocks.length === 1 && documentBlocks[0]?.type === 'link';
+        const hasInvalidLink = documentBlocks.some(
+            (block) =>
+                block.type === 'link' &&
+                (!(
+                    block.title?.trim() ||
+                    (isSingleLink && documentTitle.trim())
+                ) ||
+                    !isHttpUrl(block.url)),
+        );
+        if (hasInvalidLink) {
+            setDocumentError(
+                'Each web link needs a title and an HTTP or HTTPS address.',
+            );
+            return;
+        }
 
         const formData = new FormData();
         formData.append('title', documentTitle);
@@ -724,6 +774,16 @@ export default function CoursePage({ course, lessons }: Props) {
             formData.append(`blocks[${index}][type]`, block.type);
             if (block.content !== undefined) {
                 formData.append(`blocks[${index}][content]`, block.content);
+            }
+            if (block.title !== undefined || block.type === 'link') {
+                formData.append(
+                    `blocks[${index}][title]`,
+                    block.title?.trim() ||
+                        (isSingleLink ? documentTitle.trim() : ''),
+                );
+            }
+            if (block.url !== undefined) {
+                formData.append(`blocks[${index}][url]`, block.url);
             }
             if (block.file) {
                 formData.append(`blocks[${index}][file]`, block.file);
@@ -837,11 +897,6 @@ export default function CoursePage({ course, lessons }: Props) {
         const formData = new FormData();
         formData.append('title', sectionTitle);
         formData.append('description', sectionDescription);
-        formData.append(
-            'hidden_from_students',
-            String(sectionHiddenFromStudents),
-        );
-        formData.append('forced_sequence', String(sectionForcedSequence));
         if (sectionBanner) formData.append('banner', sectionBanner);
         setSavingSection(true);
         setSectionError(null);
@@ -852,8 +907,6 @@ export default function CoursePage({ course, lessons }: Props) {
                 setSectionTitle('');
                 setSectionDescription('');
                 setSectionBanner(null);
-                setSectionHiddenFromStudents(false);
-                setSectionForcedSequence(false);
                 setModuleEditorOpen(false);
             },
             onError: (errors) =>
@@ -872,8 +925,6 @@ export default function CoursePage({ course, lessons }: Props) {
         setEditSectionTitle(section.title);
         setEditSectionDescription(section.description ?? '');
         setEditSectionBanner(null);
-        setEditSectionHiddenFromStudents(section.hidden_from_students);
-        setEditSectionForcedSequence(section.forced_sequence);
         setRemoveSectionBanner(false);
         setSectionUpdateError(null);
         setModuleEditorOpen(true);
@@ -886,8 +937,6 @@ export default function CoursePage({ course, lessons }: Props) {
         setSectionTitle('');
         setSectionDescription('');
         setSectionBanner(null);
-        setSectionHiddenFromStudents(false);
-        setSectionForcedSequence(false);
         setSectionError(null);
         setModuleEditorOpen(true);
     }
@@ -899,12 +948,7 @@ export default function CoursePage({ course, lessons }: Props) {
         const formData = new FormData();
         formData.append('title', editSectionTitle);
         formData.append('description', editSectionDescription);
-        formData.append(
-            'hidden_from_students',
-            String(editSectionHiddenFromStudents),
-        );
-        formData.append('forced_sequence', String(editSectionForcedSequence));
-        formData.append('remove_banner', String(removeSectionBanner));
+        formData.append('remove_banner', removeSectionBanner ? '1' : '0');
         formData.append('_method', 'PATCH');
         if (editSectionBanner) formData.append('banner', editSectionBanner);
         setSavingSectionUpdate(true);
@@ -918,6 +962,7 @@ export default function CoursePage({ course, lessons }: Props) {
                 onSuccess: () => {
                     setEditingSectionId(null);
                     setEditSectionBanner(null);
+                    setRemoveSectionBanner(false);
                     setModuleEditorOpen(false);
                 },
                 onError: (errors) =>
@@ -939,6 +984,14 @@ export default function CoursePage({ course, lessons }: Props) {
         });
     }
 
+    function saveCourseDetails(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        courseDetailsForm.patch(`/courses/${course.id}/details`, {
+            preserveScroll: true,
+            onSuccess: () => setCourseDetailsOpen(false),
+        });
+    }
+
     function settingToggle(
         key:
             | 'track_progress'
@@ -956,7 +1009,7 @@ export default function CoursePage({ course, lessons }: Props) {
         return (
             <label
                 key={key}
-                className="flex items-start gap-3 rounded-xl border border-slate-200 p-4"
+                className="flex items-start gap-3 rounded-xl border border-border p-4"
             >
                 <input
                     type="checkbox"
@@ -964,14 +1017,14 @@ export default function CoursePage({ course, lessons }: Props) {
                     onChange={(event) =>
                         settingsForm.setData(key, event.target.checked)
                     }
-                    className="mt-0.5 size-4 rounded border-slate-300 accent-emerald-800"
+                    className="mt-0.5 size-4 rounded border-border accent-emerald-800"
                 />
                 <span>
-                    <span className="block text-sm font-medium text-slate-800">
+                    <span className="block text-sm font-medium text-foreground">
                         {label}
                     </span>
                     {description && (
-                        <span className="mt-1 block text-xs leading-5 text-slate-500">
+                        <span className="mt-1 block text-xs leading-5 text-muted-foreground">
                             {description}
                         </span>
                     )}
@@ -984,10 +1037,19 @@ export default function CoursePage({ course, lessons }: Props) {
         <>
             <Head title={course.title} />
             <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 lg:px-10">
+                {isAdmin && (
+                    <Link
+                        href="/admin/catalog"
+                        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-primary"
+                    >
+                        <ArrowLeft className="size-4" />
+                        Back to course management
+                    </Link>
+                )}
                 <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.8fr)]">
                     <section
                         id="course-overview"
-                        className={`relative min-h-64 overflow-hidden rounded-sm bg-gradient-to-br ${palette.banner} p-6 text-white sm:p-8`}
+                        className={`relative min-h-64 overflow-hidden rounded-sm bg-gradient-to-br ${palette.banner} p-6 text-primary-foreground sm:p-8`}
                     >
                         {course.banner_url && (
                             <img
@@ -998,6 +1060,14 @@ export default function CoursePage({ course, lessons }: Props) {
                         )}
                         {canManage && (
                             <div className="absolute top-4 right-4 z-20 flex flex-wrap justify-end gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setCourseDetailsOpen(true)}
+                                    className="inline-flex h-9 items-center gap-2 rounded-md bg-card/95 px-3 text-xs font-semibold text-foreground shadow-sm transition hover:bg-card"
+                                >
+                                    <Settings2 className="size-3.5" />
+                                    Edit course details
+                                </button>
                                 <input
                                     ref={courseBannerInput}
                                     type="file"
@@ -1015,7 +1085,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     onClick={() =>
                                         courseBannerInput.current?.click()
                                     }
-                                    className="inline-flex h-9 items-center gap-2 rounded-md bg-white/95 px-3 text-xs font-semibold text-slate-800 shadow-sm transition hover:bg-white disabled:opacity-60"
+                                    className="inline-flex h-9 items-center gap-2 rounded-md bg-card/95 px-3 text-xs font-semibold text-foreground shadow-sm transition hover:bg-card disabled:opacity-60"
                                 >
                                     <Upload className="size-3.5" />
                                     {updatingCourseBanner
@@ -1040,7 +1110,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 );
                                             }
                                         }}
-                                        className="inline-flex h-9 items-center gap-2 rounded-md bg-white/95 px-3 text-xs font-semibold text-slate-800 shadow-sm transition hover:bg-white disabled:opacity-60"
+                                        className="inline-flex h-9 items-center gap-2 rounded-md bg-card/95 px-3 text-xs font-semibold text-foreground shadow-sm transition hover:bg-card disabled:opacity-60"
                                     >
                                         <Trash2 className="size-3.5" />
                                         Remove
@@ -1051,33 +1121,35 @@ export default function CoursePage({ course, lessons }: Props) {
                         {courseBannerError && (
                             <p
                                 role="alert"
-                                className="absolute right-4 bottom-4 z-20 rounded-md bg-white px-3 py-2 text-xs font-medium text-red-600 shadow-sm"
+                                className="absolute right-4 bottom-4 z-20 rounded-md bg-card px-3 py-2 text-xs font-medium text-destructive shadow-sm"
                             >
                                 {courseBannerError}
                             </p>
                         )}
                         <div
                             aria-hidden="true"
-                            className="absolute -top-16 -right-8 size-64 rounded-full border-[40px] border-white/10"
+                            className="absolute -top-16 -right-8 size-64 rounded-full border-[40px] border-primary-foreground/10"
                         />
                         <div className="relative max-w-3xl">
-                            <span className="text-sm font-semibold text-emerald-50/90">
+                            <span className="text-sm font-semibold text-primary-foreground/90">
                                 {course.effective_status === 'complete'
                                     ? 'Course complete'
                                     : course.effective_status === 'closed'
                                       ? 'Course closed'
                                       : (course.module?.title ?? 'Course')}
                             </span>
-                            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-primary-foreground sm:text-4xl">
                                 {course.title}
                             </h1>
-                            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 sm:text-base">
+                            <p className="mt-3 max-w-2xl text-sm leading-6 text-primary-foreground/80 sm:text-base">
                                 {course.summary}
                             </p>
-                            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/80">
-                                <span className="font-medium text-white">
-                                    {course.teacher ?? course.instructor}
-                                </span>
+                            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-primary-foreground/80">
+                                {course.instructor.trim() && (
+                                    <span className="font-medium text-primary-foreground">
+                                        {course.instructor}
+                                    </span>
+                                )}
                                 <span className="flex items-center gap-1.5">
                                     <BookOpen className="size-4" />
                                     {course.lesson_count} lessons
@@ -1086,7 +1158,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     <Clock3 className="size-4" />
                                     {course.duration_minutes} min
                                 </span>
-                                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
+                                <span className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold text-primary-foreground">
                                     {course.level}
                                 </span>
                             </div>
@@ -1094,7 +1166,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                 course.can_participate ? (
                                     <Link
                                         href={nextHref}
-                                        className="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-white px-4 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-50"
+                                        className="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-card px-4 text-sm font-semibold text-primary transition hover:bg-accent"
                                     >
                                         <Play className="size-4 fill-current" />
                                         {course.progress > 0
@@ -1103,40 +1175,44 @@ export default function CoursePage({ course, lessons }: Props) {
                                         <ArrowRight className="ml-1 size-4" />
                                     </Link>
                                 ) : (
-                                    <span className="mt-6 inline-flex h-10 items-center rounded-md bg-white/15 px-4 text-sm font-semibold text-white">
+                                    <span className="mt-6 inline-flex h-10 items-center rounded-md bg-primary-foreground/15 px-4 text-sm font-semibold text-primary-foreground">
                                         Review completed course
                                     </span>
                                 )
                             ) : (
-                                <span className="mt-6 inline-flex items-center rounded-md bg-black/15 px-4 py-3 text-sm font-medium text-white">
+                                <span className="mt-6 inline-flex items-center rounded-md bg-overlay/15 px-4 py-3 text-sm font-medium text-primary-foreground">
                                     {course.access_message}
                                 </span>
                             )}
                         </div>
                     </section>
-                    <aside className="flex flex-col justify-between border border-slate-200 bg-white p-5 sm:p-6">
+                    <aside className="flex flex-col justify-between border border-border bg-card p-5 sm:p-6">
                         <div>
-                            <h2 className="text-sm font-semibold text-slate-900">
-                                Course faculty
-                            </h2>
-                            <div className="mt-3 flex items-center gap-3 border-b border-slate-100 pb-4">
-                                <span className="flex size-10 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-900">
-                                    {(course.teacher ?? course.instructor)
-                                        .split(' ')
-                                        .map((part) => part[0])
-                                        .join('')
-                                        .slice(0, 2)}
-                                </span>
-                                <div className="min-w-0">
-                                    <p className="truncate text-sm font-medium text-slate-900">
-                                        {course.teacher ?? course.instructor}
-                                    </p>
-                                    <p className="text-xs text-slate-500">
-                                        Instructor
-                                    </p>
-                                </div>
-                            </div>
-                            <p className="text-sm font-semibold text-slate-500">
+                            {course.instructor.trim() && (
+                                <>
+                                    <h2 className="text-sm font-semibold text-foreground">
+                                        Course instructor
+                                    </h2>
+                                    <div className="mt-3 flex items-center gap-3 border-b border-border pb-4">
+                                        <span className="flex size-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-primary">
+                                            {course.instructor
+                                                .split(' ')
+                                                .map((part) => part[0])
+                                                .join('')
+                                                .slice(0, 2)}
+                                        </span>
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-medium text-foreground">
+                                                {course.instructor}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                Instructor
+                                            </p>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                            <p className="text-sm font-semibold text-muted-foreground">
                                 {course.settings?.track_progress
                                     ? 'Your progress'
                                     : 'Progress tracking is off'}
@@ -1145,14 +1221,14 @@ export default function CoursePage({ course, lessons }: Props) {
                                 course.can_access_content && (
                                     <>
                                         <div className="mt-4 flex items-end gap-2">
-                                            <span className="text-4xl font-semibold tracking-tight text-slate-900">
+                                            <span className="text-4xl font-semibold tracking-tight text-foreground">
                                                 {course.progress}%
                                             </span>
-                                            <span className="pb-1 text-sm text-slate-500">
+                                            <span className="pb-1 text-sm text-muted-foreground">
                                                 complete
                                             </span>
                                         </div>
-                                        <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                                        <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
                                             <div
                                                 className={`h-full rounded-full transition-all ${palette.progress}`}
                                                 style={{
@@ -1160,7 +1236,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 }}
                                             />
                                         </div>
-                                        <p className="mt-3 text-sm text-slate-500">
+                                        <p className="mt-3 text-sm text-muted-foreground">
                                             {course.completed_count} of{' '}
                                             {course.lesson_count} lessons
                                             completed
@@ -1168,7 +1244,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     </>
                                 )}
                         </div>
-                        <div className="mt-7 rounded-2xl bg-slate-50 p-4">
+                        <div className="mt-7 rounded-2xl bg-background p-4">
                             <div className="flex items-start gap-3">
                                 <span
                                     className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${palette.icon}`}
@@ -1176,10 +1252,10 @@ export default function CoursePage({ course, lessons }: Props) {
                                     <CirclePlay className="size-4" />
                                 </span>
                                 <div>
-                                    <p className="text-sm font-semibold text-slate-800">
+                                    <p className="text-sm font-semibold text-foreground">
                                         Learn at your own pace
                                     </p>
-                                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
                                         {auth.user
                                             ? 'Your progress is saved as you complete each lesson.'
                                             : 'Sign in to save your progress as you complete each lesson.'}
@@ -1192,7 +1268,7 @@ export default function CoursePage({ course, lessons }: Props) {
 
                 <nav
                     aria-label="Course content navigation"
-                    className="mt-5 flex overflow-x-auto border-b border-slate-300 bg-white"
+                    className="mt-5 flex overflow-x-auto border-b border-border bg-card"
                 >
                     {[
                         ['#course-overview', 'Content'],
@@ -1204,8 +1280,8 @@ export default function CoursePage({ course, lessons }: Props) {
                             aria-current={index === 0 ? 'page' : undefined}
                             className={`inline-flex h-11 shrink-0 items-center border-b-2 px-4 text-sm font-medium transition ${
                                 index === 0
-                                    ? 'border-emerald-700 text-emerald-900'
-                                    : 'border-transparent text-slate-600 hover:border-emerald-300 hover:text-emerald-900'
+                                    ? 'border-primary text-primary'
+                                    : 'border-transparent text-muted-foreground hover:border-primary/30 hover:text-primary'
                             }`}
                         >
                             {label}
@@ -1213,16 +1289,33 @@ export default function CoursePage({ course, lessons }: Props) {
                     ))}
                 </nav>
 
-                {isAdmin && (
-                    <div className="mt-5 flex justify-end">
-                        <button
-                            type="button"
-                            onClick={() => setCourseSettingsOpen(true)}
-                            className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                {(isAdmin || course.can_access_content) && (
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                        <Link
+                            href={`/courses/${course.slug}/assessments`}
+                            className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:border-primary/30 hover:bg-accent hover:text-primary"
                         >
-                            <Settings2 className="size-4" />
-                            Course Settings
-                        </button>
+                            <ClipboardCheck className="size-4" />
+                            Assessments
+                        </Link>
+                        {isAdmin && (
+                            <div className="flex flex-wrap gap-2">
+                                <Link
+                                    href={`/courses/${course.slug}/assessments/create`}
+                                    className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                                >
+                                    Create assessment
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={() => setCourseSettingsOpen(true)}
+                                    className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:border-primary/30 hover:bg-accent hover:text-primary"
+                                >
+                                    <Settings2 className="size-4" />
+                                    Course Settings
+                                </button>
+                            </div>
+                        )}
                     </div>
                 )}
 
@@ -1235,8 +1328,8 @@ export default function CoursePage({ course, lessons }: Props) {
                             side="right"
                             className="w-full gap-0 overflow-y-auto sm:max-w-2xl"
                         >
-                            <SheetHeader className="border-b border-slate-200 px-6 py-5">
-                                <p className="text-xs font-semibold tracking-[0.15em] text-emerald-800 uppercase">
+                            <SheetHeader className="border-b border-border px-6 py-5">
+                                <p className="text-xs font-semibold tracking-[0.15em] text-primary uppercase">
                                     Administrator controls
                                 </p>
                                 <div className="flex flex-wrap items-center gap-3">
@@ -1244,7 +1337,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                         Course settings
                                     </SheetTitle>
                                     <span
-                                        className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${course.effective_status === 'open' ? 'bg-emerald-50 text-emerald-800' : course.effective_status === 'complete' ? 'bg-slate-100 text-slate-600' : 'bg-amber-50 text-amber-800'}`}
+                                        className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${course.effective_status === 'open' ? 'bg-accent text-primary' : course.effective_status === 'complete' ? 'bg-muted text-muted-foreground' : 'bg-warning/10 text-warning'}`}
                                     >
                                         {course.effective_status}
                                     </span>
@@ -1260,11 +1353,11 @@ export default function CoursePage({ course, lessons }: Props) {
                                 className="space-y-7 px-6 py-5"
                             >
                                 <fieldset className="space-y-4">
-                                    <legend className="text-sm font-semibold text-slate-900">
+                                    <legend className="text-sm font-semibold text-foreground">
                                         Course access
                                     </legend>
                                     <div className="grid gap-4 md:grid-cols-2">
-                                        <label className="text-sm font-medium text-slate-700">
+                                        <label className="text-sm font-medium text-foreground">
                                             Access override
                                             <select
                                                 value={
@@ -1279,7 +1372,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                             | 'closed',
                                                     )
                                                 }
-                                                className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                                                className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm"
                                             >
                                                 <option value="open">
                                                     Open to enrolled students
@@ -1290,7 +1383,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 </option>
                                             </select>
                                         </label>
-                                        <label className="text-sm font-medium text-slate-700">
+                                        <label className="text-sm font-medium text-foreground">
                                             Course duration
                                             <select
                                                 value={
@@ -1305,7 +1398,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                             | 'fixed',
                                                     )
                                                 }
-                                                className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                                                className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm"
                                             >
                                                 <option value="ongoing">
                                                     Ongoing — no fixed end date
@@ -1318,7 +1411,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                         {settingsForm.data.duration_mode ===
                                             'fixed' && (
                                             <>
-                                                <label className="text-sm font-medium text-slate-700">
+                                                <label className="text-sm font-medium text-foreground">
                                                     Starts at
                                                     <input
                                                         required
@@ -1335,11 +1428,11 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                     null,
                                                             )
                                                         }
-                                                        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                                                        className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm"
                                                     />
                                                     {settingsForm.errors
                                                         .starts_at && (
-                                                        <span className="mt-1 block text-xs text-red-600">
+                                                        <span className="mt-1 block text-xs text-destructive">
                                                             {
                                                                 settingsForm
                                                                     .errors
@@ -1348,7 +1441,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                         </span>
                                                     )}
                                                 </label>
-                                                <label className="text-sm font-medium text-slate-700">
+                                                <label className="text-sm font-medium text-foreground">
                                                     Ends at
                                                     <input
                                                         required
@@ -1365,11 +1458,11 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                     null,
                                                             )
                                                         }
-                                                        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                                                        className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm"
                                                     />
                                                     {settingsForm.errors
                                                         .ends_at && (
-                                                        <span className="mt-1 block text-xs text-red-600">
+                                                        <span className="mt-1 block text-xs text-destructive">
                                                             {
                                                                 settingsForm
                                                                     .errors
@@ -1381,7 +1474,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                             </>
                                         )}
                                     </div>
-                                    <p className="text-xs leading-5 text-slate-500">
+                                    <p className="text-xs leading-5 text-muted-foreground">
                                         Students must be enrolled by an
                                         administrator. Course status follows its
                                         duration unless you explicitly close it.
@@ -1389,7 +1482,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                 </fieldset>
 
                                 <fieldset className="space-y-3">
-                                    <legend className="text-sm font-semibold text-slate-900">
+                                    <legend className="text-sm font-semibold text-foreground">
                                         Progress tracking
                                     </legend>
                                     <div className="grid gap-3 md:grid-cols-2">
@@ -1407,7 +1500,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                 </fieldset>
 
                                 <fieldset className="space-y-3">
-                                    <legend className="text-sm font-semibold text-slate-900">
+                                    <legend className="text-sm font-semibold text-foreground">
                                         Course tools
                                     </legend>
                                     <div className="grid gap-3 md:grid-cols-2">
@@ -1435,7 +1528,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                 </fieldset>
 
                                 <fieldset className="space-y-3">
-                                    <legend className="text-sm font-semibold text-slate-900">
+                                    <legend className="text-sm font-semibold text-foreground">
                                         Students visibility
                                     </legend>
                                     <div className="grid gap-3 md:grid-cols-2">
@@ -1452,14 +1545,14 @@ export default function CoursePage({ course, lessons }: Props) {
                                             'Show mastery goal tab to students',
                                         )}
                                     </div>
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-muted-foreground">
                                         Gradebook and mastery tabs are not
                                         enabled in this LMS yet; these
                                         preferences are saved for the course.
                                     </p>
                                 </fieldset>
 
-                                <fieldset className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                                <fieldset className="rounded-xl border border-warning/30 bg-warning/10 p-4">
                                     <label className="flex items-start gap-3">
                                         <input
                                             type="checkbox"
@@ -1472,17 +1565,16 @@ export default function CoursePage({ course, lessons }: Props) {
                                                     event.target.checked,
                                                 )
                                             }
-                                            className="mt-0.5 size-4 rounded border-slate-300 accent-emerald-800"
+                                            className="mt-0.5 size-4 rounded border-border accent-emerald-800"
                                         />
                                         <span>
-                                            <span className="block text-sm font-semibold text-slate-900">
+                                            <span className="block text-sm font-semibold text-foreground">
                                                 Mark course complete
                                             </span>
-                                            <span className="mt-1 block text-xs leading-5 text-slate-600">
-                                                Students cannot participate and
-                                                instructors cannot change course
-                                                content. Administrators can
-                                                still manage this course.
+                                            <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                                                Students cannot participate in a
+                                                completed course. Administrators
+                                                can still manage its content.
                                             </span>
                                         </span>
                                     </label>
@@ -1492,7 +1584,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     0 && (
                                     <p
                                         role="alert"
-                                        className="text-sm text-red-600"
+                                        className="text-sm text-destructive"
                                     >
                                         {Object.values(
                                             settingsForm.errors,
@@ -1502,7 +1594,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                 <button
                                     type="submit"
                                     disabled={settingsForm.processing}
-                                    className="inline-flex h-10 items-center rounded-xl bg-[#174b33] px-5 text-sm font-semibold text-white hover:bg-[#103b28] disabled:opacity-60"
+                                    className="inline-flex h-10 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                                 >
                                     {settingsForm.processing
                                         ? 'Saving settings…'
@@ -1513,20 +1605,133 @@ export default function CoursePage({ course, lessons }: Props) {
                     </Sheet>
                 )}
 
+                {canManage && (
+                    <Sheet
+                        open={courseDetailsOpen}
+                        onOpenChange={setCourseDetailsOpen}
+                    >
+                        <SheetContent
+                            side="right"
+                            className="w-full gap-0 overflow-y-auto sm:max-w-xl"
+                        >
+                            <SheetHeader className="border-b border-border px-6 py-5">
+                                <p className="text-xs font-semibold tracking-[0.15em] text-primary uppercase">
+                                    Course workspace
+                                </p>
+                                <SheetTitle className="text-xl">
+                                    Edit course details
+                                </SheetTitle>
+                                <SheetDescription>
+                                    Update the title and learning goals shown
+                                    throughout the course.
+                                </SheetDescription>
+                            </SheetHeader>
+                            <form
+                                onSubmit={saveCourseDetails}
+                                className="space-y-5 px-6 py-5"
+                            >
+                                <label className="block text-sm font-medium text-foreground">
+                                    Course title
+                                    <input
+                                        required
+                                        maxLength={150}
+                                        value={courseDetailsForm.data.title}
+                                        onChange={(event) =>
+                                            courseDetailsForm.setData(
+                                                'title',
+                                                event.target.value,
+                                            )
+                                        }
+                                        className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                                    />
+                                    {courseDetailsForm.errors.title && (
+                                        <span className="mt-1 block text-xs text-destructive">
+                                            {courseDetailsForm.errors.title}
+                                        </span>
+                                    )}
+                                </label>
+                                <label className="block text-sm font-medium text-foreground">
+                                    What will students learn?
+                                    <textarea
+                                        required
+                                        maxLength={2000}
+                                        value={courseDetailsForm.data.summary}
+                                        onChange={(event) =>
+                                            courseDetailsForm.setData(
+                                                'summary',
+                                                event.target.value,
+                                            )
+                                        }
+                                        className="mt-1.5 min-h-32 w-full resize-y rounded-xl border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                                    />
+                                    {courseDetailsForm.errors.summary && (
+                                        <span className="mt-1 block text-xs text-destructive">
+                                            {courseDetailsForm.errors.summary}
+                                        </span>
+                                    )}
+                                </label>
+                                <label className="block text-sm font-medium text-foreground">
+                                    Course level
+                                    <select
+                                        value={courseDetailsForm.data.level}
+                                        onChange={(event) =>
+                                            courseDetailsForm.setData(
+                                                'level',
+                                                event.target.value,
+                                            )
+                                        }
+                                        className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                                    >
+                                        <option>Beginner</option>
+                                        <option>Intermediate</option>
+                                        <option>Advanced</option>
+                                        <option>All levels</option>
+                                    </select>
+                                    {courseDetailsForm.errors.level && (
+                                        <span className="mt-1 block text-xs text-destructive">
+                                            {courseDetailsForm.errors.level}
+                                        </span>
+                                    )}
+                                </label>
+                                <div className="flex justify-end gap-2 border-t border-border pt-4">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setCourseDetailsOpen(false)
+                                        }
+                                        className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={courseDetailsForm.processing}
+                                        className="h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
+                                    >
+                                        {courseDetailsForm.processing
+                                            ? 'Saving…'
+                                            : 'Save details'}
+                                    </button>
+                                </div>
+                            </form>
+                        </SheetContent>
+                    </Sheet>
+                )}
+
                 {!course.can_access_content && (
-                    <section className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-                        <h2 className="font-semibold text-amber-950">
+                    <section className="mt-8 rounded-2xl border border-warning/30 bg-warning/10 p-5">
+                        <h2 className="font-semibold text-warning">
                             {course.effective_status === 'closed'
                                 ? 'Course is closed'
                                 : 'Enrollment required'}
                         </h2>
-                        <p className="mt-1 text-sm leading-6 text-amber-900/80">
+                        <p className="mt-1 text-sm leading-6 text-warning/80">
                             {course.access_message}
                         </p>
                         {!auth.user && (
                             <Link
                                 href="/login"
-                                className="mt-3 inline-flex text-sm font-semibold text-emerald-900 underline"
+                                className="mt-3 inline-flex text-sm font-semibold text-primary underline"
                             >
                                 Sign in
                             </Link>
@@ -1536,7 +1741,7 @@ export default function CoursePage({ course, lessons }: Props) {
 
                 <section id="modules" className="mt-6 pb-8">
                     <div className="mb-5 flex items-center justify-between gap-4">
-                        <h2 className="text-lg font-semibold text-slate-900">
+                        <h2 className="text-lg font-semibold text-foreground">
                             Course Content
                         </h2>
                         <div className="flex items-center gap-1">
@@ -1549,7 +1754,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     })
                                 }
                                 aria-label="Search course content"
-                                className="flex size-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100"
+                                className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
                             >
                                 <Search className="size-5" />
                             </button>
@@ -1558,7 +1763,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     type="button"
                                     onClick={() => openCreateContent()}
                                     aria-label="Add course content"
-                                    className="flex size-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100"
+                                    className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
                                 >
                                     <Ellipsis className="size-5" />
                                 </button>
@@ -1574,17 +1779,17 @@ export default function CoursePage({ course, lessons }: Props) {
                             }
                             placeholder="Search course content"
                             aria-label="Search course content"
-                            className="mb-4 h-10 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-700"
+                            className="mb-4 h-10 w-full rounded-md border border-border px-3 text-sm outline-none focus:border-primary"
                         />
                     )}
                     {canManage && (
-                        <div className="relative mb-3 h-3 border-t border-slate-300">
+                        <div className="relative mb-3 h-3 border-t border-border">
                             <button
                                 type="button"
                                 onClick={startCreatingSection}
                                 aria-label="Create module"
                                 title="Create module"
-                                className="absolute -top-2.5 left-2 flex size-5 items-center justify-center rounded-full border border-slate-300 bg-slate-100 text-slate-600 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-800"
+                                className="absolute -top-2.5 left-2 flex size-5 items-center justify-center rounded-full border border-border bg-muted text-muted-foreground hover:border-primary/300 hover:bg-accent hover:text-primary"
                             >
                                 <Plus className="size-3" />
                             </button>
@@ -1645,10 +1850,10 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 setDragOverSectionId(null);
                                             }
                                         }}
-                                        className={`group overflow-hidden rounded-md border bg-white shadow-sm transition hover:border-slate-300 ${
+                                        className={`group overflow-hidden rounded-md border bg-card shadow-sm transition hover:border-border ${
                                             dragOverSectionId === section.id
-                                                ? 'border-emerald-500'
-                                                : 'border-slate-200'
+                                                ? 'border-primary/300'
+                                                : 'border-border'
                                         }`}
                                     >
                                         <summary className="relative flex min-h-48 cursor-pointer list-none items-start gap-3 p-4 pr-12 sm:min-h-52 sm:p-6 sm:pr-14 [&::-webkit-details-marker]:hidden">
@@ -1680,14 +1885,14 @@ export default function CoursePage({ course, lessons }: Props) {
                                                     }}
                                                     aria-label={`Drag to move ${section.title}`}
                                                     title="Drag to reorder module"
-                                                    className="mt-1 flex size-7 shrink-0 cursor-grab items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing"
+                                                    className="mt-1 flex size-7 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing"
                                                 >
                                                     <GripVertical className="size-4" />
                                                 </button>
                                             ) : (
-                                                <GripVertical className="mt-1 size-4 shrink-0 text-slate-400" />
+                                                <GripVertical className="mt-1 size-4 shrink-0 text-muted-foreground" />
                                             )}
-                                            <span className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-gradient-to-br from-emerald-50 to-green-100 sm:size-36">
+                                            <span className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-gradient-to-br from-accent to-accent sm:size-36">
                                                 {section.banner_url ? (
                                                     <img
                                                         src={section.banner_url}
@@ -1695,27 +1900,19 @@ export default function CoursePage({ course, lessons }: Props) {
                                                         className="size-full object-cover"
                                                     />
                                                 ) : (
-                                                    <BookOpen className="size-10 text-emerald-800" />
+                                                    <BookOpen className="size-10 text-primary" />
                                                 )}
                                             </span>
                                             <span className="min-w-0 flex-1">
-                                                <span className="block font-medium text-slate-900">
+                                                <span className="block font-medium text-foreground">
                                                     {section.title}
                                                 </span>
-                                                {section.hidden_from_students &&
-                                                    canManage && (
-                                                        <span className="mt-1 flex items-center gap-1.5 text-sm text-slate-700">
-                                                            <EyeOff className="size-4" />
-                                                            Hidden from students
-                                                            <ChevronDown className="size-3.5" />
-                                                        </span>
-                                                    )}
                                                 {section.description && (
-                                                    <span className="mt-2 block text-sm leading-5 text-slate-700">
+                                                    <span className="mt-2 block text-sm leading-5 text-foreground">
                                                         {section.description}
                                                     </span>
                                                 )}
-                                                <span className="mt-2 block text-xs text-slate-500">
+                                                <span className="mt-2 block text-xs text-muted-foreground">
                                                     {section.lesson_count}{' '}
                                                     lessons
                                                     {section.documents.length >
@@ -1747,7 +1944,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                             );
                                                         }}
                                                         aria-label={`Move ${section.title} up`}
-                                                        className="flex size-8 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                                                        className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30"
                                                     >
                                                         <ChevronUp className="size-4" />
                                                     </button>
@@ -1770,7 +1967,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                             );
                                                         }}
                                                         aria-label={`Move ${section.title} down`}
-                                                        className="flex size-8 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                                                        className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30"
                                                     >
                                                         <ChevronDown className="size-4" />
                                                     </button>
@@ -1784,17 +1981,22 @@ export default function CoursePage({ course, lessons }: Props) {
                                                             );
                                                         }}
                                                         aria-label={`Edit ${section.title}`}
-                                                        className="flex size-8 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100"
+                                                        className="flex size-8 items-center justify-center rounded-md text-foreground hover:bg-muted"
                                                     >
                                                         <Ellipsis className="size-5" />
                                                     </button>
                                                 </div>
                                             )}
-                                            <ChevronDown className="absolute right-4 bottom-4 size-5 text-slate-500 transition-transform group-open:rotate-180" />
+                                            <ChevronDown className="absolute right-4 bottom-4 size-5 text-muted-foreground transition-transform group-open:rotate-180" />
                                         </summary>
-                                        <div className="border-t border-slate-200 px-5 py-4 sm:px-16">
-                                            {section.locked && (
-                                                <p className="mb-3 text-xs font-medium text-amber-700">
+                                        <div className="border-t border-border px-5 py-4 sm:px-16">
+                                            {lessons.some(
+                                                (lesson) =>
+                                                    lesson.course_section_id ===
+                                                        section.id &&
+                                                    lesson.locked,
+                                            ) && (
+                                                <p className="mb-3 text-xs font-medium text-warning">
                                                     Complete the previous
                                                     modules to unlock these
                                                     materials.
@@ -1814,10 +2016,10 @@ export default function CoursePage({ course, lessons }: Props) {
                                                     ) => (
                                                         <div
                                                             key={lesson.id}
-                                                            className="border-b border-slate-200 py-3 last:border-0"
+                                                            className="border-b border-border py-3 last:border-0"
                                                         >
                                                             <div className="flex items-center gap-3">
-                                                                <FileText className="size-5 shrink-0 text-slate-600" />
+                                                                <FileText className="size-5 shrink-0 text-muted-foreground" />
                                                                 <Link
                                                                     href={`/courses/${course.slug}/lessons/${lesson.slug}`}
                                                                     onClick={(
@@ -1832,13 +2034,13 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                     aria-disabled={
                                                                         lesson.locked
                                                                     }
-                                                                    className={`min-w-0 flex-1 text-sm font-medium text-slate-700 hover:text-emerald-800 ${lesson.locked ? 'pointer-events-none opacity-55' : ''}`}
+                                                                    className={`min-w-0 flex-1 text-sm font-medium text-foreground hover:text-primary ${lesson.locked ? 'pointer-events-none opacity-55' : ''}`}
                                                                 >
                                                                     {
                                                                         lesson.title
                                                                     }
                                                                 </Link>
-                                                                <span className="hidden text-xs text-slate-500 sm:block">
+                                                                <span className="hidden text-xs text-muted-foreground sm:block">
                                                                     {
                                                                         lesson.duration_minutes
                                                                     }{' '}
@@ -1854,14 +2056,14 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                         }
                                                                         aria-label={`Delete ${lesson.title}`}
                                                                         title="Delete lesson"
-                                                                        className="flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600"
+                                                                        className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                                                                     >
                                                                         <Trash2 className="size-4" />
                                                                     </button>
                                                                 )}
                                                             </div>
                                                             {lesson.summary && (
-                                                                <p className="mt-1 ml-8 text-sm text-slate-500">
+                                                                <p className="mt-1 ml-8 text-sm text-muted-foreground">
                                                                     {
                                                                         lesson.summary
                                                                     }
@@ -1871,7 +2073,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                 lessonIndex <
                                                                     list.length -
                                                                         1 && (
-                                                                    <label className="mt-2 ml-8 flex items-center gap-2 text-xs text-slate-500">
+                                                                    <label className="mt-2 ml-8 flex items-center gap-2 text-xs text-muted-foreground">
                                                                         <input
                                                                             type="checkbox"
                                                                             checked={
@@ -1882,7 +2084,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                                     lesson,
                                                                                 )
                                                                             }
-                                                                            className="size-3.5 rounded border-slate-300 accent-emerald-800"
+                                                                            className="size-3.5 rounded border-border accent-emerald-800"
                                                                         />
                                                                         Require
                                                                         this
@@ -1899,20 +2101,25 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 (document) => (
                                                     <div
                                                         key={`document-${document.id}`}
-                                                        className="flex items-center gap-3 border-b border-slate-200 py-3 last:border-0"
+                                                        className="flex items-center gap-3 border-b border-border py-3 last:border-0"
                                                     >
-                                                        <FileText className="size-5 shrink-0 text-slate-600" />
+                                                        {document.kind ===
+                                                        'link' ? (
+                                                            <Link2 className="size-5 shrink-0 text-muted-foreground" />
+                                                        ) : (
+                                                            <FileText className="size-5 shrink-0 text-muted-foreground" />
+                                                        )}
                                                         <Link
                                                             href={
                                                                 document.show_url
                                                             }
-                                                            className="min-w-0 flex-1 text-sm font-medium text-slate-700 hover:text-emerald-800"
+                                                            className="min-w-0 flex-1 text-sm font-medium text-foreground hover:text-primary"
                                                         >
                                                             {document.title}
                                                         </Link>
                                                         {document.hidden_from_students &&
                                                             canManage && (
-                                                                <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                                                                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                                                                     <EyeOff className="size-3.5" />
                                                                     Hidden
                                                                 </span>
@@ -1920,73 +2127,135 @@ export default function CoursePage({ course, lessons }: Props) {
                                                     </div>
                                                 ),
                                             )}
-                                            <div className="mt-4 border-t border-slate-100 pt-3">
+                                            <div className="mt-4 border-t border-border pt-3">
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <h4 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                                                    <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                                                         Module materials
                                                     </h4>
                                                 </div>
                                                 {canManage && (
-                                                    <div className="relative my-3 flex items-center">
-                                                        <span className="absolute inset-x-0 top-1/2 border-t border-slate-300" />
-                                                        <DropdownMenu>
-                                                            <DropdownMenuTrigger
-                                                                asChild
+                                                    <div className="my-4 rounded-xl border border-border bg-background p-4">
+                                                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                                            <div>
+                                                                <h4 className="text-sm font-semibold text-foreground">
+                                                                    Add learning
+                                                                    content
+                                                                </h4>
+                                                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                                                    Add a
+                                                                    lesson,
+                                                                    resource, or
+                                                                    assessment
+                                                                    to this
+                                                                    module.
+                                                                </p>
+                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    startEditingSection(
+                                                                        section,
+                                                                    )
+                                                                }
+                                                                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition hover:border-primary/30 hover:bg-accent hover:text-primary"
                                                             >
-                                                                <button
-                                                                    type="button"
-                                                                    aria-label={`Add content to ${section.title}`}
-                                                                    title="Add content"
-                                                                    className="relative z-10 ml-2 flex size-6 items-center justify-center rounded-full border border-slate-300 bg-slate-50 text-slate-600 transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-emerald-700"
-                                                                >
-                                                                    <Plus className="size-3.5" />
-                                                                </button>
-                                                            </DropdownMenuTrigger>
-                                                            <DropdownMenuContent
-                                                                align="start"
-                                                                sideOffset={6}
-                                                                className="w-56"
+                                                                <Settings2 className="size-3.5" />
+                                                                Module settings
+                                                            </button>
+                                                        </div>
+                                                        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    startCreatingDocument(
+                                                                        String(
+                                                                            section.id,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition hover:border-primary/30 hover:bg-accent/50"
                                                             >
-                                                                <DropdownMenuItem
-                                                                    onSelect={() =>
-                                                                        openCreateContent(
-                                                                            String(
-                                                                                section.id,
-                                                                            ),
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <Plus className="size-4" />
-                                                                    Create
-                                                                </DropdownMenuItem>
-                                                                <DropdownMenuSeparator />
-                                                                <DropdownMenuItem
-                                                                    onSelect={() =>
-                                                                        startCreatingDocument(
-                                                                            String(
-                                                                                section.id,
-                                                                            ),
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <BookOpen className="size-4" />
-                                                                    Document
-                                                                </DropdownMenuItem>
-                                                                <DropdownMenuItem
-                                                                    onSelect={() =>
-                                                                        startUploadingMaterial(
-                                                                            String(
-                                                                                section.id,
-                                                                            ),
-                                                                        )
-                                                                    }
-                                                                >
+                                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-success/10 text-success">
+                                                                    <FileText className="size-4" />
+                                                                </span>
+                                                                <span>
+                                                                    <span className="block text-xs font-semibold text-foreground">
+                                                                        Document
+                                                                    </span>
+                                                                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                                                        Text and
+                                                                        media
+                                                                    </span>
+                                                                </span>
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    startCreatingWebLink(
+                                                                        String(
+                                                                            section.id,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition hover:border-primary/30 hover:bg-accent/50"
+                                                            >
+                                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-info/10 text-info">
+                                                                    <Link2 className="size-4" />
+                                                                </span>
+                                                                <span>
+                                                                    <span className="block text-xs font-semibold text-foreground">
+                                                                        Web link
+                                                                    </span>
+                                                                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                                                        External
+                                                                        resource
+                                                                    </span>
+                                                                </span>
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    startUploadingMaterial(
+                                                                        String(
+                                                                            section.id,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition hover:border-primary/30 hover:bg-accent/50"
+                                                            >
+                                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning">
                                                                     <Upload className="size-4" />
-                                                                    File or
-                                                                    video
-                                                                </DropdownMenuItem>
-                                                            </DropdownMenuContent>
-                                                        </DropdownMenu>
+                                                                </span>
+                                                                <span>
+                                                                    <span className="block text-xs font-semibold text-foreground">
+                                                                        File or
+                                                                        video
+                                                                    </span>
+                                                                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                                                        Upload a
+                                                                        resource
+                                                                    </span>
+                                                                </span>
+                                                            </button>
+                                                            <Link
+                                                                href={`/courses/${course.slug}/assessments/create?course_section_id=${section.id}`}
+                                                                className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition hover:border-primary/30 hover:bg-accent/50"
+                                                            >
+                                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-chart-4/10 text-chart-4">
+                                                                    <ClipboardCheck className="size-4" />
+                                                                </span>
+                                                                <span>
+                                                                    <span className="block text-xs font-semibold text-foreground">
+                                                                        Assessment
+                                                                    </span>
+                                                                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                                                        Quiz or
+                                                                        knowledge
+                                                                        check
+                                                                    </span>
+                                                                </span>
+                                                            </Link>
+                                                        </div>
                                                     </div>
                                                 )}
                                                 {section.materials.length >
@@ -2001,9 +2270,9 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                     className="flex items-center gap-2"
                                                                 >
                                                                     {material.is_video ? (
-                                                                        <Video className="size-4 shrink-0 text-emerald-700" />
+                                                                        <Video className="size-4 shrink-0 text-primary" />
                                                                     ) : (
-                                                                        <FileText className="size-4 shrink-0 text-emerald-700" />
+                                                                        <FileText className="size-4 shrink-0 text-primary" />
                                                                     )}
                                                                     <a
                                                                         href={
@@ -2019,7 +2288,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                                 ? 'noreferrer'
                                                                                 : undefined
                                                                         }
-                                                                        className="min-w-0 flex-1 truncate text-sm text-slate-700 hover:text-emerald-800"
+                                                                        className="min-w-0 flex-1 truncate text-sm text-foreground hover:text-primary"
                                                                     >
                                                                         {
                                                                             material.title
@@ -2034,7 +2303,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                                 )
                                                                             }
                                                                             aria-label={`Remove ${material.title}`}
-                                                                            className="flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                                                            className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                                                                         >
                                                                             <Trash2 className="size-3.5" />
                                                                         </button>
@@ -2044,7 +2313,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                         )}
                                                     </div>
                                                 ) : (
-                                                    <p className="mt-2 text-xs text-slate-400">
+                                                    <p className="mt-2 text-xs text-muted-foreground">
                                                         No files in this module
                                                         yet.
                                                     </p>
@@ -2056,7 +2325,7 @@ export default function CoursePage({ course, lessons }: Props) {
                             )}
                         </div>
                     ) : (
-                        <p className="rounded-md border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+                        <p className="rounded-md border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
                             {sections.length > 0
                                 ? 'No course content matches your search.'
                                 : canManage
@@ -2070,18 +2339,18 @@ export default function CoursePage({ course, lessons }: Props) {
                     <section id="lessons" className="mt-4 pb-8">
                         <div className="mb-5 flex items-end justify-between gap-4">
                             <div>
-                                <h2 className="text-base font-semibold text-slate-900">
+                                <h2 className="text-base font-semibold text-foreground">
                                     Other course lessons
                                 </h2>
                             </div>
                         </div>
-                        <div className="overflow-hidden rounded-md border border-slate-200 bg-white">
+                        <div className="overflow-hidden rounded-md border border-border bg-card">
                             {lessons
                                 .filter((lesson) => !lesson.course_section_id)
                                 .map((lesson, index, list) => (
                                     <div
                                         key={lesson.id}
-                                        className="border-b border-slate-100 last:border-b-0"
+                                        className="border-b border-border last:border-b-0"
                                     >
                                         <Link
                                             href={`/courses/${course.slug}/lessons/${lesson.slug}`}
@@ -2093,7 +2362,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                             className={`group flex items-center gap-4 p-4 sm:p-5 ${lesson.locked ? 'cursor-not-allowed opacity-55' : ''}`}
                                         >
                                             <span
-                                                className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${lesson.completed ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}
+                                                className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${lesson.completed ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'}`}
                                             >
                                                 {lesson.completed ? (
                                                     <Check className="size-4" />
@@ -2106,14 +2375,14 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 )}
                                             </span>
                                             <span className="min-w-0 flex-1">
-                                                <span className="block font-semibold text-slate-900 transition group-hover:text-emerald-800">
+                                                <span className="block font-semibold text-foreground transition group-hover:text-primary">
                                                     {lesson.title}
                                                 </span>
-                                                <span className="mt-1 block text-sm leading-5 text-slate-500">
+                                                <span className="mt-1 block text-sm leading-5 text-muted-foreground">
                                                     {lesson.summary}
                                                 </span>
                                                 {lesson.course_section_id && (
-                                                    <span className="mt-2 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                                                    <span className="mt-2 inline-flex rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-primary">
                                                         {
                                                             sections.find(
                                                                 (section) =>
@@ -2124,15 +2393,15 @@ export default function CoursePage({ course, lessons }: Props) {
                                                     </span>
                                                 )}
                                             </span>
-                                            <span className="hidden shrink-0 items-center gap-1.5 text-xs text-slate-500 sm:flex">
+                                            <span className="hidden shrink-0 items-center gap-1.5 text-xs text-muted-foreground sm:flex">
                                                 <Clock3 className="size-3.5" />
                                                 {lesson.duration_minutes} min
                                             </span>
-                                            <ArrowRight className="size-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-800" />
+                                            <ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" />
                                         </Link>
                                         {canManage &&
                                             index < list.length - 1 && (
-                                                <label className="flex items-center gap-2 px-5 pb-4 text-xs text-slate-500 sm:pl-[4.75rem]">
+                                                <label className="flex items-center gap-2 px-5 pb-4 text-xs text-muted-foreground sm:pl-[4.75rem]">
                                                     <input
                                                         type="checkbox"
                                                         checked={
@@ -2143,14 +2412,14 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                 lesson,
                                                             )
                                                         }
-                                                        className="size-4 rounded border-slate-300 accent-emerald-800"
+                                                        className="size-4 rounded border-border accent-emerald-800"
                                                     />
                                                     Require this lesson before
                                                     unlocking the next
                                                 </label>
                                             )}
                                         {lesson.locked && (
-                                            <p className="px-5 pb-4 text-xs font-medium text-amber-700 sm:pl-[4.75rem]">
+                                            <p className="px-5 pb-4 text-xs font-medium text-warning sm:pl-[4.75rem]">
                                                 Complete the previous required
                                                 lesson to unlock this one.
                                             </p>
@@ -2167,42 +2436,43 @@ export default function CoursePage({ course, lessons }: Props) {
                         className="w-full overflow-y-auto sm:max-w-md"
                     >
                         <SheetHeader>
-                            <SheetTitle>Create item</SheetTitle>
+                            <SheetTitle>Add learning content</SheetTitle>
                             <SheetDescription>
-                                Add new learning content to {course.title}.
+                                Add a module, lesson, resource, or assessment to{' '}
+                                {course.title}.
                             </SheetDescription>
                         </SheetHeader>
                         <div className="mt-6 space-y-3">
                             <button
                                 type="button"
                                 onClick={startCreatingSection}
-                                className="flex w-full items-center gap-4 border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/50"
+                                className="flex w-full items-center gap-4 border border-border bg-card p-4 text-left transition hover:border-primary/30 hover:bg-accent/50"
                             >
-                                <span className="flex size-11 shrink-0 items-center justify-center bg-emerald-50 text-emerald-800">
+                                <span className="flex size-11 shrink-0 items-center justify-center bg-accent text-primary">
                                     <BookOpen className="size-5" />
                                 </span>
                                 <span>
-                                    <span className="block text-sm font-semibold text-slate-900">
+                                    <span className="block text-sm font-semibold text-foreground">
                                         Learning module
                                     </span>
-                                    <span className="mt-1 block text-xs text-slate-500">
+                                    <span className="mt-1 block text-xs text-muted-foreground">
                                         Group lessons and materials together.
                                     </span>
                                 </span>
                             </button>
                             <button
                                 type="button"
-                                onClick={startCreatingLesson}
-                                className="flex w-full items-center gap-4 border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/50"
+                                onClick={() => startCreatingLesson()}
+                                className="flex w-full items-center gap-4 border border-border bg-card p-4 text-left transition hover:border-primary/30 hover:bg-accent/50"
                             >
-                                <span className="flex size-11 shrink-0 items-center justify-center bg-emerald-50 text-emerald-800">
+                                <span className="flex size-11 shrink-0 items-center justify-center bg-accent text-primary">
                                     <FileText className="size-5" />
                                 </span>
                                 <span>
-                                    <span className="block text-sm font-semibold text-slate-900">
+                                    <span className="block text-sm font-semibold text-foreground">
                                         Lesson
                                     </span>
-                                    <span className="mt-1 block text-xs text-slate-500">
+                                    <span className="mt-1 block text-xs text-muted-foreground">
                                         Create a lesson with an introduction and
                                         timer.
                                     </span>
@@ -2210,17 +2480,17 @@ export default function CoursePage({ course, lessons }: Props) {
                             </button>
                             <button
                                 type="button"
-                                onClick={startCreatingDocument}
-                                className="flex w-full items-center gap-4 border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/50"
+                                onClick={() => startCreatingDocument()}
+                                className="flex w-full items-center gap-4 border border-border bg-card p-4 text-left transition hover:border-primary/30 hover:bg-accent/50"
                             >
-                                <span className="flex size-11 shrink-0 items-center justify-center bg-emerald-50 text-emerald-800">
+                                <span className="flex size-11 shrink-0 items-center justify-center bg-accent text-primary">
                                     <FileText className="size-5" />
                                 </span>
                                 <span>
-                                    <span className="block text-sm font-semibold text-slate-900">
+                                    <span className="block text-sm font-semibold text-foreground">
                                         Document
                                     </span>
-                                    <span className="mt-1 block text-xs text-slate-500">
+                                    <span className="mt-1 block text-xs text-muted-foreground">
                                         Create a page with text, images, and
                                         attachments.
                                     </span>
@@ -2228,32 +2498,66 @@ export default function CoursePage({ course, lessons }: Props) {
                             </button>
                             <button
                                 type="button"
-                                onClick={startUploadingMaterial}
-                                className="flex w-full items-center gap-4 border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/50"
+                                onClick={() => startCreatingWebLink()}
+                                className="flex w-full items-center gap-4 border border-border bg-card p-4 text-left transition hover:border-primary/30 hover:bg-accent/50"
                             >
-                                <span className="flex size-11 shrink-0 items-center justify-center bg-emerald-50 text-emerald-800">
+                                <span className="flex size-11 shrink-0 items-center justify-center bg-info/10 text-info">
+                                    <Link2 className="size-5" />
+                                </span>
+                                <span>
+                                    <span className="block text-sm font-semibold text-foreground">
+                                        Web link
+                                    </span>
+                                    <span className="mt-1 block text-xs text-muted-foreground">
+                                        Add a title and link to an external
+                                        learning resource.
+                                    </span>
+                                </span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => startUploadingMaterial()}
+                                className="flex w-full items-center gap-4 border border-border bg-card p-4 text-left transition hover:border-primary/30 hover:bg-accent/50"
+                            >
+                                <span className="flex size-11 shrink-0 items-center justify-center bg-accent text-primary">
                                     <Upload className="size-5" />
                                 </span>
                                 <span>
-                                    <span className="block text-sm font-semibold text-slate-900">
+                                    <span className="block text-sm font-semibold text-foreground">
                                         Upload file or video
                                     </span>
-                                    <span className="mt-1 block text-xs text-slate-500">
+                                    <span className="mt-1 block text-xs text-muted-foreground">
                                         Add a standalone resource to a module.
                                     </span>
                                 </span>
                             </button>
+                            <Link
+                                href={`/courses/${course.slug}/assessments/create${createContentSectionId ? `?course_section_id=${createContentSectionId}` : ''}`}
+                                className="flex w-full items-center gap-4 border border-border bg-card p-4 text-left transition hover:border-primary/30 hover:bg-accent/50"
+                            >
+                                <span className="flex size-11 shrink-0 items-center justify-center bg-chart-4/10 text-chart-4">
+                                    <ClipboardCheck className="size-5" />
+                                </span>
+                                <span>
+                                    <span className="block text-sm font-semibold text-foreground">
+                                        Assessment
+                                    </span>
+                                    <span className="mt-1 block text-xs text-muted-foreground">
+                                        Create a quiz, test, or knowledge check.
+                                    </span>
+                                </span>
+                            </Link>
                         </div>
                     </SheetContent>
                 </Sheet>
 
                 {documentEditorOpen && (
-                    <div className="fixed inset-0 z-[100] flex flex-col bg-white">
+                    <div className="fixed inset-0 z-[100] flex flex-col bg-card">
                         <form
                             onSubmit={saveDocument}
                             className="flex min-h-0 flex-1 flex-col"
                         >
-                            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-7">
+                            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-7">
                                 <input
                                     required
                                     maxLength={150}
@@ -2261,9 +2565,19 @@ export default function CoursePage({ course, lessons }: Props) {
                                     onChange={(event) =>
                                         setDocumentTitle(event.target.value)
                                     }
-                                    aria-label="Document title"
-                                    className="min-w-0 flex-1 border-0 bg-transparent text-xl font-medium text-slate-900 outline-none sm:text-2xl"
-                                    placeholder="New Document"
+                                    aria-label={
+                                        documentBlocks.length === 1 &&
+                                        documentBlocks[0]?.type === 'link'
+                                            ? 'Web link title'
+                                            : 'Document title'
+                                    }
+                                    className="min-w-0 flex-1 border-0 bg-transparent text-xl font-medium text-foreground outline-none sm:text-2xl"
+                                    placeholder={
+                                        documentBlocks.length === 1 &&
+                                        documentBlocks[0]?.type === 'link'
+                                            ? 'New web link'
+                                            : 'New Document'
+                                    }
                                 />
                                 <div className="flex items-center gap-2">
                                     <label
@@ -2284,7 +2598,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 event.target.value === 'hidden',
                                             )
                                         }
-                                        className="h-9 max-w-48 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-700"
+                                        className="h-9 max-w-48 rounded-md border border-border bg-card px-2 text-xs text-foreground"
                                     >
                                         <option value="hidden">
                                             Hidden from students
@@ -2297,26 +2611,26 @@ export default function CoursePage({ course, lessons }: Props) {
                                         type="button"
                                         onClick={closeDocumentEditor}
                                         aria-label="Cancel document"
-                                        className="flex size-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100"
+                                        className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
                                     >
                                         <X className="size-5" />
                                     </button>
                                 </div>
                             </header>
 
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-2 sm:px-7">
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2 sm:px-7">
                                 <div className="flex items-center gap-2">
                                     <button
                                         type="button"
                                         onClick={() =>
                                             addDocumentBlock('content')
                                         }
-                                        className="inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm text-slate-700 hover:bg-slate-50"
+                                        className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm text-foreground hover:bg-background"
                                     >
                                         <Plus className="size-4" />
                                         Add block
                                     </button>
-                                    <label className="flex items-center gap-2 text-xs text-slate-500">
+                                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
                                         Add to module
                                         <select
                                             required
@@ -2327,7 +2641,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 )
                                             }
                                             disabled={sections.length === 0}
-                                            className="h-9 max-w-48 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700 disabled:bg-slate-100"
+                                            className="h-9 max-w-48 rounded-md border border-border bg-card px-2 text-sm text-foreground disabled:bg-muted"
                                         >
                                             <option value="" disabled>
                                                 Select a module
@@ -2347,7 +2661,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     <button
                                         type="button"
                                         onClick={closeDocumentEditor}
-                                        className="h-9 rounded-md px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                                        className="h-9 rounded-md px-4 text-sm font-medium text-foreground hover:bg-muted"
                                     >
                                         Cancel
                                     </button>
@@ -2357,17 +2671,17 @@ export default function CoursePage({ course, lessons }: Props) {
                                             savingDocument ||
                                             sections.length === 0
                                         }
-                                        className="h-9 rounded-md bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                                        className="h-9 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                                     >
                                         {savingDocument ? 'Saving…' : 'Save'}
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 px-4 py-6 sm:px-8 sm:py-8">
-                                <div className="mx-auto max-w-5xl overflow-hidden rounded-md border border-slate-300 bg-white">
-                                    <div className="border-b border-slate-200 p-4">
-                                        <p className="text-sm font-medium text-slate-700">
+                            <div className="min-h-0 flex-1 overflow-y-auto bg-background px-4 py-6 sm:px-8 sm:py-8">
+                                <div className="mx-auto max-w-5xl overflow-hidden rounded-md border border-border bg-card">
+                                    <div className="border-b border-border p-4">
+                                        <p className="text-sm font-medium text-foreground">
                                             Select a type of content to add a
                                             block
                                         </p>
@@ -2377,27 +2691,27 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 onClick={() =>
                                                     addDocumentBlock('content')
                                                 }
-                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-slate-200 text-sm text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50"
+                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-border text-sm text-foreground hover:border-primary/30 hover:bg-accent/50"
                                             >
                                                 <FileText className="size-5" />
-                                                Content
+                                                Text
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() =>
                                                     addDocumentBlock('file')
                                                 }
-                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-slate-200 text-sm text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50"
+                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-border text-sm text-foreground hover:border-primary/30 hover:bg-accent/50"
                                             >
                                                 <Upload className="size-5" />
-                                                File upload
+                                                Video or file
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() =>
                                                     addDocumentBlock('image')
                                                 }
-                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-slate-200 text-sm text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50"
+                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-border text-sm text-foreground hover:border-primary/30 hover:bg-accent/50"
                                             >
                                                 <ImageIcon className="size-5" />
                                                 Image
@@ -2405,9 +2719,19 @@ export default function CoursePage({ course, lessons }: Props) {
                                             <button
                                                 type="button"
                                                 onClick={() =>
+                                                    addDocumentBlock('link')
+                                                }
+                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-border text-sm text-foreground hover:border-primary/30 hover:bg-accent/50"
+                                            >
+                                                <Link2 className="size-5" />
+                                                Web link
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
                                                     addDocumentBlock('divider')
                                                 }
-                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-slate-200 text-sm text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50"
+                                                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-border text-sm text-foreground hover:border-primary/30 hover:bg-accent/50"
                                             >
                                                 <Minus className="size-5" />
                                                 Divider
@@ -2486,8 +2810,8 @@ export default function CoursePage({ course, lessons }: Props) {
                                                         className={`relative rounded-md border p-4 transition-colors ${
                                                             dragOverDocumentBlockId ===
                                                             block.id
-                                                                ? 'border-emerald-500 bg-emerald-50/40'
-                                                                : 'border-slate-200'
+                                                                ? 'border-primary/300 bg-accent/40'
+                                                                : 'border-border'
                                                         }`}
                                                     >
                                                         <div className="mb-3 flex items-center justify-between">
@@ -2518,11 +2842,11 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                     }}
                                                                     aria-label={`Drag to move ${block.type} block`}
                                                                     title="Drag to reorder"
-                                                                    className="flex size-8 cursor-grab items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 active:cursor-grabbing"
+                                                                    className="flex size-8 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-muted active:cursor-grabbing"
                                                                 >
                                                                     <GripVertical className="size-4" />
                                                                 </button>
-                                                                <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                                                                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                                                                     {block.type ===
                                                                     'content'
                                                                         ? 'Content'
@@ -2532,7 +2856,10 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                           : block.type ===
                                                                               'file'
                                                                             ? 'File upload'
-                                                                            : 'Divider'}
+                                                                            : block.type ===
+                                                                                'link'
+                                                                              ? 'Web link'
+                                                                              : 'Divider'}
                                                                 </span>
                                                             </div>
                                                             <div className="flex items-center">
@@ -2550,7 +2877,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                         )
                                                                     }
                                                                     aria-label={`Move ${block.type} block up`}
-                                                                    className="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+                                                                    className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30"
                                                                 >
                                                                     <ChevronUp className="size-4" />
                                                                 </button>
@@ -2569,7 +2896,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                         )
                                                                     }
                                                                     aria-label={`Move ${block.type} block down`}
-                                                                    className="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+                                                                    className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30"
                                                                 >
                                                                     <ChevronDown className="size-4" />
                                                                 </button>
@@ -2581,7 +2908,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                         )
                                                                     }
                                                                     aria-label={`Remove ${block.type} block`}
-                                                                    className="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600"
+                                                                    className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                                                                 >
                                                                     <Trash2 className="size-4" />
                                                                 </button>
@@ -2660,7 +2987,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                                 .files?.[0],
                                                                         )
                                                                     }
-                                                                    className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-900 hover:file:bg-emerald-100"
+                                                                    className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary hover:file:bg-accent"
                                                                 />
                                                                 {block.previewUrl && (
                                                                     <img
@@ -2671,6 +2998,89 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                         className="mt-4 max-h-80 max-w-full rounded object-contain"
                                                                     />
                                                                 )}
+                                                            </div>
+                                                        )}
+                                                        {block.type ===
+                                                            'link' && (
+                                                            <div className="grid gap-3 sm:grid-cols-2">
+                                                                {documentBlocks.length !==
+                                                                    1 && (
+                                                                    <label className="block text-sm font-medium text-foreground">
+                                                                        Link
+                                                                        title
+                                                                        <input
+                                                                            required
+                                                                            maxLength={
+                                                                                150
+                                                                            }
+                                                                            value={
+                                                                                block.title ??
+                                                                                ''
+                                                                            }
+                                                                            onChange={(
+                                                                                event,
+                                                                            ) =>
+                                                                                setDocumentBlocks(
+                                                                                    (
+                                                                                        current,
+                                                                                    ) =>
+                                                                                        current.map(
+                                                                                            (
+                                                                                                item,
+                                                                                            ) =>
+                                                                                                item.id ===
+                                                                                                block.id
+                                                                                                    ? {
+                                                                                                          ...item,
+                                                                                                          title: event
+                                                                                                              .target
+                                                                                                              .value,
+                                                                                                      }
+                                                                                                    : item,
+                                                                                        ),
+                                                                                )
+                                                                            }
+                                                                            className="mt-1.5 h-10 w-full rounded-md border border-border bg-card px-3 text-sm outline-none focus:border-primary"
+                                                                        />
+                                                                    </label>
+                                                                )}
+                                                                <label className="block text-sm font-medium text-foreground">
+                                                                    Web address
+                                                                    <input
+                                                                        required
+                                                                        type="url"
+                                                                        pattern="https?://.+"
+                                                                        value={
+                                                                            block.url ??
+                                                                            ''
+                                                                        }
+                                                                        onChange={(
+                                                                            event,
+                                                                        ) =>
+                                                                            setDocumentBlocks(
+                                                                                (
+                                                                                    current,
+                                                                                ) =>
+                                                                                    current.map(
+                                                                                        (
+                                                                                            item,
+                                                                                        ) =>
+                                                                                            item.id ===
+                                                                                            block.id
+                                                                                                ? {
+                                                                                                      ...item,
+                                                                                                      url: event
+                                                                                                          .target
+                                                                                                          .value,
+                                                                                                  }
+                                                                                                : item,
+                                                                                    ),
+                                                                            )
+                                                                        }
+                                                                        placeholder="https://example.com/resource"
+                                                                        className="mt-1.5 h-10 w-full rounded-md border border-border bg-card px-3 text-sm outline-none focus:border-primary"
+                                                                    />
+                                                                </label>
                                                             </div>
                                                         )}
                                                         {block.type ===
@@ -2691,12 +3101,12 @@ export default function CoursePage({ course, lessons }: Props) {
                                                                             .files?.[0],
                                                                     )
                                                                 }
-                                                                className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-900 hover:file:bg-emerald-100"
+                                                                className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary hover:file:bg-accent"
                                                             />
                                                         )}
                                                         {block.type ===
                                                             'divider' && (
-                                                            <hr className="border-slate-300" />
+                                                            <hr className="border-border" />
                                                         )}
                                                     </section>
                                                 ),
@@ -2704,15 +3114,15 @@ export default function CoursePage({ course, lessons }: Props) {
                                         </div>
                                     )}
                                     {sections.length === 0 && (
-                                        <div className="border-t border-slate-200 p-6 text-center">
-                                            <p className="text-sm text-slate-600">
+                                        <div className="border-t border-border p-6 text-center">
+                                            <p className="text-sm text-muted-foreground">
                                                 A course module is required for
                                                 this document.
                                             </p>
                                             <button
                                                 type="button"
                                                 onClick={startCreatingSection}
-                                                className="mt-3 inline-flex h-9 items-center gap-2 rounded-md bg-[#183a2a] px-3 text-sm font-semibold text-white"
+                                                className="mt-3 inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground"
                                             >
                                                 <Plus className="size-4" />
                                                 Create module
@@ -2722,7 +3132,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     {documentError && (
                                         <p
                                             role="alert"
-                                            className="border-t border-red-100 bg-red-50 p-4 text-sm text-red-700"
+                                            className="border-t border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
                                         >
                                             {documentError}
                                         </p>
@@ -2753,7 +3163,7 @@ export default function CoursePage({ course, lessons }: Props) {
                             className="mt-6 space-y-4 px-1 pb-6"
                         >
                             {sections.length > 0 && (
-                                <label className="block text-sm font-medium text-slate-700">
+                                <label className="block text-sm font-medium text-foreground">
                                     Course module
                                     <select
                                         required
@@ -2763,7 +3173,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 event.target.value,
                                             )
                                         }
-                                        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-emerald-700"
+                                        className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary"
                                     >
                                         <option value="" disabled>
                                             Select a module
@@ -2779,7 +3189,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     </select>
                                 </label>
                             )}
-                            <label className="block text-sm font-medium text-slate-700">
+                            <label className="block text-sm font-medium text-foreground">
                                 Lesson title
                                 <input
                                     required
@@ -2788,10 +3198,10 @@ export default function CoursePage({ course, lessons }: Props) {
                                     onChange={(event) =>
                                         setLessonTitle(event.target.value)
                                     }
-                                    className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                                    className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary"
                                 />
                             </label>
-                            <label className="block text-sm font-medium text-slate-700">
+                            <label className="block text-sm font-medium text-foreground">
                                 Estimated duration (minutes)
                                 <input
                                     required
@@ -2802,10 +3212,10 @@ export default function CoursePage({ course, lessons }: Props) {
                                     onChange={(event) =>
                                         setLessonDuration(event.target.value)
                                     }
-                                    className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                                    className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary"
                                 />
                             </label>
-                            <label className="block text-sm font-medium text-slate-700">
+                            <label className="block text-sm font-medium text-foreground">
                                 Lesson introduction
                                 <textarea
                                     required
@@ -2814,10 +3224,10 @@ export default function CoursePage({ course, lessons }: Props) {
                                     onChange={(event) =>
                                         setLessonSummary(event.target.value)
                                     }
-                                    className="mt-1.5 min-h-20 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                                    className="mt-1.5 min-h-20 w-full rounded-xl border border-border px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary"
                                 />
                             </label>
-                            <label className="block text-sm font-medium text-slate-700">
+                            <label className="block text-sm font-medium text-foreground">
                                 Lesson content
                                 <textarea
                                     required
@@ -2826,13 +3236,13 @@ export default function CoursePage({ course, lessons }: Props) {
                                     onChange={(event) =>
                                         setLessonContent(event.target.value)
                                     }
-                                    className="mt-1.5 min-h-40 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                                    className="mt-1.5 min-h-40 w-full rounded-xl border border-border px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary"
                                 />
                             </label>
                             {lessonError && (
                                 <p
                                     role="alert"
-                                    className="text-sm text-red-600"
+                                    className="text-sm text-destructive"
                                 >
                                     {lessonError}
                                 </p>
@@ -2840,7 +3250,7 @@ export default function CoursePage({ course, lessons }: Props) {
                             <button
                                 type="submit"
                                 disabled={savingLesson}
-                                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#174b33] px-4 text-sm font-semibold text-white transition hover:bg-[#103b28] disabled:opacity-60"
+                                className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
                             >
                                 <BookOpen className="size-4" />
                                 {savingLesson
@@ -2862,7 +3272,7 @@ export default function CoursePage({ course, lessons }: Props) {
                         </SheetHeader>
                         {sections.length > 0 ? (
                             <div className="mt-6 space-y-5 px-1">
-                                <label className="block text-sm font-medium text-slate-700">
+                                <label className="block text-sm font-medium text-foreground">
                                     Course module
                                     <select
                                         required
@@ -2872,7 +3282,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                 event.target.value,
                                             )
                                         }
-                                        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-emerald-700"
+                                        className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary"
                                     >
                                         <option value="" disabled>
                                             Select a module
@@ -2898,31 +3308,31 @@ export default function CoursePage({ course, lessons }: Props) {
                                             Number(uploadSectionId),
                                         )
                                     }
-                                    className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-emerald-900 hover:file:bg-emerald-100 disabled:opacity-60"
+                                    className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-accent file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-primary hover:file:bg-accent disabled:opacity-60"
                                 />
                                 {uploadError && (
                                     <p
                                         role="alert"
-                                        className="text-sm text-red-600"
+                                        className="text-sm text-destructive"
                                     >
                                         {uploadError}
                                     </p>
                                 )}
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-muted-foreground">
                                     MP4, WebM, MOV, AVI, PDF, Word, PowerPoint,
                                     Excel, and TXT files up to 200 MB.
                                 </p>
                             </div>
                         ) : (
-                            <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-5 text-center">
-                                <p className="text-sm text-slate-600">
+                            <div className="mt-6 rounded-xl border border-dashed border-border p-5 text-center">
+                                <p className="text-sm text-muted-foreground">
                                     Create a course module before adding
                                     documents or videos.
                                 </p>
                                 <button
                                     type="button"
                                     onClick={startCreatingSection}
-                                    className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-[#174b33] px-4 text-sm font-semibold text-white"
+                                    className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
                                 >
                                     <Plus className="size-4" />
                                     Create module
@@ -2940,8 +3350,8 @@ export default function CoursePage({ course, lessons }: Props) {
                         side="right"
                         className="w-full gap-0 overflow-hidden p-0 sm:max-w-[460px]"
                     >
-                        <SheetHeader className="border-b border-slate-200 px-6 py-5">
-                            <p className="text-xs font-semibold tracking-[0.16em] text-emerald-800 uppercase">
+                        <SheetHeader className="border-b border-border px-6 py-5">
+                            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
                                 Course module
                             </p>
                             <SheetTitle className="text-xl">
@@ -2950,8 +3360,8 @@ export default function CoursePage({ course, lessons }: Props) {
                                     : 'Edit module'}
                             </SheetTitle>
                             <SheetDescription>
-                                Set the module details and control how learners
-                                access it.
+                                Set the module name, description, and optional
+                                banner.
                             </SheetDescription>
                         </SheetHeader>
                         <form
@@ -2963,7 +3373,7 @@ export default function CoursePage({ course, lessons }: Props) {
                             className="flex min-h-0 flex-1 flex-col"
                         >
                             <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-                                <label className="block text-sm font-semibold text-slate-700">
+                                <label className="block text-sm font-semibold text-foreground">
                                     Module name
                                     <input
                                         required
@@ -2982,55 +3392,15 @@ export default function CoursePage({ course, lessons }: Props) {
                                                       event.target.value,
                                                   )
                                         }
-                                        className="mt-2 h-11 w-full rounded-lg border border-slate-300 px-3 text-sm font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                                        className="mt-2 h-11 w-full rounded-lg border border-border px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary"
                                         placeholder="e.g. Introduction"
                                     />
                                 </label>
 
-                                <label className="block text-sm font-semibold text-slate-700">
-                                    Visibility
-                                    <select
-                                        value={
-                                            (
-                                                editingSectionId === null
-                                                    ? sectionHiddenFromStudents
-                                                    : editSectionHiddenFromStudents
-                                            )
-                                                ? 'hidden'
-                                                : 'visible'
-                                        }
-                                        onChange={(event) => {
-                                            const hidden =
-                                                event.target.value === 'hidden';
-                                            if (editingSectionId === null) {
-                                                setSectionHiddenFromStudents(
-                                                    hidden,
-                                                );
-                                            } else {
-                                                setEditSectionHiddenFromStudents(
-                                                    hidden,
-                                                );
-                                            }
-                                        }}
-                                        className="mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-emerald-700"
-                                    >
-                                        <option value="visible">
-                                            Visible to students
-                                        </option>
-                                        <option value="hidden">
-                                            Hidden from students
-                                        </option>
-                                    </select>
-                                    <span className="mt-1 block text-xs font-normal text-slate-500">
-                                        Hidden modules are only visible to
-                                        course staff.
-                                    </span>
-                                </label>
-
-                                <label className="block text-sm font-semibold text-slate-700">
+                                <label className="block text-sm font-semibold text-foreground">
                                     Module description
                                     <textarea
-                                        maxLength={750}
+                                        maxLength={2000}
                                         value={
                                             editingSectionId === null
                                                 ? sectionDescription
@@ -3045,55 +3415,25 @@ export default function CoursePage({ course, lessons }: Props) {
                                                       event.target.value,
                                                   )
                                         }
-                                        className="mt-2 min-h-32 w-full resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                                        className="mt-2 min-h-32 w-full resize-y rounded-lg border border-border px-3 py-2.5 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary"
                                         placeholder="Add an introduction or learning objectives for this module."
                                     />
-                                    <span className="mt-1 block text-right text-xs font-normal text-slate-400">
+                                    <span className="mt-1 block text-right text-xs font-normal text-muted-foreground">
                                         {
                                             (editingSectionId === null
                                                 ? sectionDescription
                                                 : editSectionDescription
                                             ).length
                                         }
-                                        /750
-                                    </span>
-                                </label>
-
-                                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-4">
-                                    <input
-                                        type="checkbox"
-                                        checked={
-                                            editingSectionId === null
-                                                ? sectionForcedSequence
-                                                : editSectionForcedSequence
-                                        }
-                                        onChange={(event) =>
-                                            editingSectionId === null
-                                                ? setSectionForcedSequence(
-                                                      event.target.checked,
-                                                  )
-                                                : setEditSectionForcedSequence(
-                                                      event.target.checked,
-                                                  )
-                                        }
-                                        className="mt-0.5 size-4 accent-emerald-800"
-                                    />
-                                    <span>
-                                        <span className="block text-sm font-semibold text-slate-800">
-                                            Force module sequence
-                                        </span>
-                                        <span className="mt-1 block text-xs leading-5 text-slate-500">
-                                            Students must complete lessons in
-                                            earlier visible modules first.
-                                        </span>
+                                        /2000
                                     </span>
                                 </label>
 
                                 <div>
-                                    <p className="text-sm font-semibold text-slate-700">
+                                    <p className="text-sm font-semibold text-foreground">
                                         Module image
                                     </p>
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         Choose an image to personalize the
                                         module banner.
                                     </p>
@@ -3104,7 +3444,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                             (section) =>
                                                 section.id === editingSectionId,
                                         )?.banner_url) ? (
-                                        <div className="relative mt-3 overflow-hidden rounded-lg border border-slate-200">
+                                        <div className="relative mt-3 overflow-hidden rounded-lg border border-border">
                                             <img
                                                 src={
                                                     bannerPreviewUrl ??
@@ -3138,19 +3478,19 @@ export default function CoursePage({ course, lessons }: Props) {
                                                         );
                                                     }
                                                 }}
-                                                className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow hover:text-red-700"
+                                                className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md bg-card/95 px-2.5 py-1.5 text-xs font-semibold text-foreground shadow hover:text-destructive"
                                             >
                                                 <Trash2 className="size-3.5" />
                                                 Remove image
                                             </button>
                                         </div>
                                     ) : (
-                                        <label className="mt-3 flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-center hover:border-emerald-500 hover:bg-emerald-50/40">
-                                            <Upload className="size-5 text-emerald-800" />
-                                            <span className="mt-2 text-sm font-semibold text-slate-700">
+                                        <label className="mt-3 flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-background text-center hover:border-primary/300 hover:bg-accent/40">
+                                            <Upload className="size-5 text-primary" />
+                                            <span className="mt-2 text-sm font-semibold text-foreground">
                                                 Add module image
                                             </span>
-                                            <span className="mt-1 text-xs text-slate-500">
+                                            <span className="mt-1 text-xs text-muted-foreground">
                                                 PNG, JPG or WEBP up to 5 MB
                                             </span>
                                             <input
@@ -3188,7 +3528,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                                         false,
                                                     )
                                                 }
-                                                className="mt-2 text-xs font-semibold text-emerald-800 underline"
+                                                className="mt-2 text-xs font-semibold text-primary underline"
                                             >
                                                 Keep current image
                                             </button>
@@ -3199,7 +3539,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                     : sectionUpdateError) && (
                                     <p
                                         role="alert"
-                                        className="text-sm text-red-600"
+                                        className="text-sm text-destructive"
                                     >
                                         {editingSectionId === null
                                             ? sectionError
@@ -3207,11 +3547,11 @@ export default function CoursePage({ course, lessons }: Props) {
                                     </p>
                                 )}
                             </div>
-                            <SheetFooter className="border-t border-slate-200 bg-white px-6 py-4 sm:flex-row sm:justify-end">
+                            <SheetFooter className="border-t border-border bg-card px-6 py-4 sm:flex-row sm:justify-end">
                                 <button
                                     type="button"
                                     onClick={() => setModuleEditorOpen(false)}
-                                    className="h-10 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                                    className="h-10 rounded-lg border border-border px-4 text-sm font-semibold text-foreground hover:bg-background"
                                 >
                                     Cancel
                                 </button>
@@ -3222,7 +3562,7 @@ export default function CoursePage({ course, lessons }: Props) {
                                             ? savingSection
                                             : savingSectionUpdate
                                     }
-                                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#174b33] px-4 text-sm font-semibold text-white hover:bg-[#103b28] disabled:opacity-60"
+                                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                                 >
                                     <Save className="size-4" />
                                     {editingSectionId === null

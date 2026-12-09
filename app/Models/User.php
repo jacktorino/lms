@@ -67,11 +67,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * @return HasMany<Course, $this>
+     * @return HasMany<AssessmentAttempt, $this>
      */
-    public function taughtCourses(): HasMany
+    public function assessmentAttempts(): HasMany
     {
-        return $this->hasMany(Course::class, 'teacher_id');
+        return $this->hasMany(AssessmentAttempt::class);
+    }
+
+    /**
+     * @return HasMany<AssessmentCertificate, $this>
+     */
+    public function assessmentCertificates(): HasMany
+    {
+        return $this->hasMany(AssessmentCertificate::class);
     }
 
     public function isAdmin(): bool
@@ -81,7 +89,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     public function canManageCourses(): bool
     {
-        return in_array($this->role, ['admin', 'teacher'], true);
+        return $this->isAdmin();
     }
 
     /**

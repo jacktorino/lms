@@ -5,7 +5,7 @@ export default function AppLogo() {
 
     return (
         <>
-            <div className="flex aspect-square size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+            <div className="flex aspect-square size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-card">
                 <img
                     src="/images/uv-logo.png"
                     alt="University of the Visayas"

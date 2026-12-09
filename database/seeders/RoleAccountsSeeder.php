@@ -16,7 +16,6 @@ class RoleAccountsSeeder extends Seeder
 
         $accounts = [
             ['name' => 'LMS Administrator', 'email' => 'admin@uvlifelonglearning.test', 'role' => 'admin'],
-            ['name' => 'LMS Teacher', 'email' => 'teacher@uvlifelonglearning.test', 'role' => 'teacher'],
             ['name' => 'LMS Student', 'email' => 'student@uvlifelonglearning.test', 'role' => 'student'],
         ];
 

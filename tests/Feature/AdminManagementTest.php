@@ -235,12 +235,104 @@ class AdminManagementTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_admin_can_add_a_validated_web_link_to_course_content(): void
+    {
+        $this->seed(LearningContentSeeder::class);
+        $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
+        $student = User::factory()->create(['role' => 'student', 'email_verified_at' => now()]);
+        $course = Course::query()->where('slug', 'everyday-digital-essentials')->firstOrFail();
+        $section = $course->sections()->firstOrFail();
+        CourseEnrollment::query()->create([
+            'course_id' => $course->id,
+            'user_id' => $student->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('documents.store', $course), [
+                'course_section_id' => $section->id,
+                'title' => 'Video tutorial',
+                'hidden_from_students' => false,
+                'blocks' => [
+                    [
+                        'type' => 'link',
+                        'title' => 'Watch the tutorial',
+                        'url' => 'https://example.com/tutorial',
+                    ],
+                ],
+            ])
+            ->assertRedirect();
+
+        $document = CourseDocument::query()->firstOrFail();
+        $this->assertSame([
+            [
+                'type' => 'link',
+                'title' => 'Watch the tutorial',
+                'url' => 'https://example.com/tutorial',
+            ],
+        ], $document->blocks);
+
+        $this->actingAs($student)
+            ->get(route('documents.show', [$course, $document]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('document.blocks.0.type', 'link')
+                ->where('document.blocks.0.url', 'https://example.com/tutorial'));
+
+        $this->actingAs($admin)
+            ->post(route('documents.store', $course), [
+                'course_section_id' => $section->id,
+                'title' => 'Unsafe link',
+                'hidden_from_students' => false,
+                'blocks' => [
+                    [
+                        'type' => 'link',
+                        'title' => 'Unsafe destination',
+                        'url' => 'javascript:alert(1)',
+                    ],
+                ],
+            ])
+            ->assertSessionHasErrors('blocks.0.url');
+
+        $this->assertDatabaseCount('course_documents', 1);
+    }
+
+    public function test_admin_can_create_an_empty_course_and_edit_its_details(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.courses.store'), [
+                'title' => 'Course workspace',
+                'summary' => 'A course built from modular learning content.',
+                'level' => 'Beginner',
+            ])
+            ->assertRedirect(route('courses.show', 'course-workspace'));
+
+        $course = Course::query()->where('slug', 'course-workspace')->firstOrFail();
+        $this->assertSame('', $course->instructor);
+        $this->assertDatabaseCount('course_sections', 1);
+        $this->assertDatabaseCount('lessons', 0);
+
+        $this->actingAs($admin)
+            ->patch(route('courses.details.update', $course), [
+                'title' => 'Modular course workspace',
+                'summary' => 'An updated course overview.',
+                'level' => 'Intermediate',
+            ])
+            ->assertRedirect(route('courses.show', 'modular-course-workspace'));
+
+        $course->refresh();
+        $this->assertSame('Modular course workspace', $course->title);
+        $this->assertSame('An updated course overview.', $course->summary);
+        $this->assertSame('Intermediate', $course->level);
+        $this->assertSame('modular-course-workspace', $course->slug);
+    }
+
     public function test_admin_can_create_course_banners_sections_and_section_lessons(): void
     {
         Storage::fake('public');
         Storage::fake('local');
         $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
-        $teacher = User::factory()->create(['role' => 'teacher', 'email_verified_at' => now()]);
         $module = LearningModule::query()->create([
             'title' => 'Digital confidence',
             'slug' => 'digital-confidence',
@@ -254,8 +346,7 @@ class AdminManagementTest extends TestCase
                 'learning_module_id' => $module->id,
                 'title' => 'Online basics',
                 'summary' => 'Learn practical online skills.',
-                'instructor' => $teacher->name,
-                'teacher_id' => $teacher->id,
+                'instructor' => 'Course facilitator',
                 'level' => 'Beginner',
                 'lesson_title' => 'Welcome',
                 'lesson_summary' => 'Introduction.',
@@ -266,7 +357,7 @@ class AdminManagementTest extends TestCase
             ->assertRedirect();
 
         $course = Course::query()->where('slug', 'online-basics')->firstOrFail();
-        $this->assertSame($teacher->id, $course->teacher_id);
+        $this->assertSame('Course facilitator', $course->instructor);
         Storage::disk('public')->assertExists($course->banner_path);
         $initialCourseBanner = $course->banner_path;
 
@@ -323,6 +414,19 @@ class AdminManagementTest extends TestCase
         Storage::disk('public')->assertMissing($oldBannerPath);
         Storage::disk('public')->assertExists($section->banner_path);
 
+        $replacementSectionBanner = $section->banner_path;
+        $this->actingAs($admin)
+            ->patch(route('courses.sections.update', [$course, $section]), [
+                'title' => $section->title,
+                'description' => $section->description,
+                'remove_banner' => true,
+            ])
+            ->assertRedirect();
+
+        $section->refresh();
+        $this->assertNull($section->banner_path);
+        Storage::disk('public')->assertMissing($replacementSectionBanner);
+
         $this->actingAs($admin)
             ->post(route('materials.store', $course), [
                 'course_section_id' => $section->id,
@@ -349,15 +453,14 @@ class AdminManagementTest extends TestCase
             ->get(route('courses.show', $course))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('course.sections.0.title', 'Getting started updated')
-                ->where('course.sections.0.lesson_count', 1)
+                ->where('course.sections.0.lesson_count', 2)
                 ->where('course.sections.0.materials.0.title', 'module-notes.txt')
                 ->where('lessons.1.course_section_id', $section->id));
     }
 
-    public function test_admin_can_manage_enrollments_and_teacher_assignments(): void
+    public function test_admin_can_manage_enrollments(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
-        $teacher = User::factory()->create(['role' => 'teacher', 'email_verified_at' => now()]);
         $student = User::factory()->create(['role' => 'student', 'email_verified_at' => now()]);
         $module = LearningModule::query()->create([
             'title' => 'Creative practice',
@@ -376,11 +479,6 @@ class AdminManagementTest extends TestCase
             'duration_minutes' => 10,
             'sequence' => 1,
         ]);
-
-        $this->actingAs($admin)
-            ->patch(route('admin.courses.teacher', $course), ['teacher_id' => $teacher->id])
-            ->assertRedirect();
-        $this->assertSame($teacher->name, $course->fresh()->instructor);
 
         $this->actingAs($admin)
             ->post(route('admin.enrollments.store'), ['user_id' => $student->id, 'course_id' => $course->id])
@@ -406,18 +504,18 @@ class AdminManagementTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
-                'name' => 'Taylor Teacher',
+                'name' => 'Taylor Student',
                 'email' => 'taylor@example.test',
-                'role' => 'teacher',
+                'role' => 'student',
             ])
             ->assertRedirect()
             ->assertInertiaFlash('createdUserCredentials');
         $created = User::query()->where('email', 'taylor@example.test')->firstOrFail();
-        $this->assertSame('teacher', $created->role);
+        $this->assertSame('student', $created->role);
         $this->assertNotNull($created->email_verified_at);
         $this->assertTrue($created->must_change_password);
         $credentials = session()->get('inertia.flash_data')['createdUserCredentials'];
-        $this->assertSame('Taylor Teacher', $credentials['name']);
+        $this->assertSame('Taylor Student', $credentials['name']);
         $this->assertSame('taylor@example.test', $credentials['email']);
         $this->assertSame(8, strlen($credentials['password']));
         $this->assertMatchesRegularExpression('/[A-Z]/', $credentials['password']);
@@ -562,8 +660,8 @@ class AdminManagementTest extends TestCase
             ->post(route('lessons.complete', $lesson))
             ->assertForbidden();
 
-        $teacher = User::factory()->create(['role' => 'teacher', 'email_verified_at' => now()]);
-        $this->actingAs($teacher)
+        $student = User::factory()->create(['role' => 'student', 'email_verified_at' => now()]);
+        $this->actingAs($student)
             ->post(route('courses.sections.store', $course), ['title' => 'Locked module'])
             ->assertForbidden();
     }

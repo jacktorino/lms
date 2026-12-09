@@ -47,6 +47,9 @@ class UserRoleController extends Controller
                 ->map(fn (User $user): array => [
                     'id' => $user->id,
                     'name' => $user->name,
+                    'message_url' => $user->role === 'student'
+                        ? route('messages.show', $user)
+                        : null,
                     'email' => $user->email,
                     'role' => $user->role,
                     'student_no' => $user->student_no,
@@ -73,7 +76,7 @@ class UserRoleController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::in(['admin', 'teacher', 'student'])],
+            'role' => ['required', Rule::in(['admin', 'student'])],
         ]);
         $temporaryPassword = $passwordGenerator->generate();
         $user = new User;
@@ -156,20 +159,15 @@ class UserRoleController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
-            'role' => ['required', Rule::in(['admin', 'teacher', 'student'])],
+            'role' => ['required', Rule::in(['admin', 'student'])],
         ]);
         abort_if($request->user()->is($user) && $validated['role'] !== 'admin', 422, 'You cannot remove your own administrator role.');
         $this->ensureAdminRemains($user, $validated['role']);
 
-        $wasTeacher = $user->role === 'teacher';
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->role = $validated['role'];
         $user->save();
-
-        if ($wasTeacher && $user->role !== 'teacher') {
-            $user->taughtCourses()->update(['teacher_id' => null]);
-        }
 
         return back()->with('success', 'User details updated.');
     }
@@ -188,17 +186,13 @@ class UserRoleController extends Controller
         abort_if($request->user()->is($user), 422, 'You cannot change your own role.');
 
         $validated = $request->validate([
-            'role' => ['required', Rule::in(['admin', 'teacher', 'student'])],
+            'role' => ['required', Rule::in(['admin', 'student'])],
         ]);
 
         $this->ensureAdminRemains($user, $validated['role']);
 
-        $wasTeacher = $user->role === 'teacher';
         $user->role = $validated['role'];
         $user->save();
-        if ($wasTeacher && $user->role !== 'teacher') {
-            $user->taughtCourses()->update(['teacher_id' => null]);
-        }
 
         return back()->with('success', 'User role updated.');
     }

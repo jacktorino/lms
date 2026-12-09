@@ -1,4 +1,3 @@
-
 import { useAppearance } from '@/hooks/use-appearance';
 import { Button } from '@/components/ui/button';
 import { Moon, Sun } from 'lucide-react';
@@ -9,8 +8,9 @@ export function ThemeToggle() {
     const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
         const newTheme = resolvedAppearance === 'dark' ? 'light' : 'dark';
 
-        const x = event.clientX;
-        const y = event.clientY;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const x = event.clientX || bounds.left + bounds.width / 2;
+        const y = event.clientY || bounds.top + bounds.height / 2;
 
         const root = document.documentElement;
 

@@ -16,8 +16,6 @@ class CourseMaterialController extends Controller
 {
     public function store(Request $request, Course $course): RedirectResponse
     {
-        abort_if($course->isComplete() && $request->user()->role !== 'admin', 403, 'Completed courses cannot be changed by instructors.');
-
         $validated = $request->validate([
             'file' => [
                 'required',
@@ -53,8 +51,6 @@ class CourseMaterialController extends Controller
 
     public function destroy(Request $request, CourseMaterial $material): RedirectResponse
     {
-        abort_if($material->course->isComplete() && $request->user()->role !== 'admin', 403, 'Completed courses cannot be changed by instructors.');
-
         if (! Storage::disk('local')->delete($material->path)) {
             throw new \RuntimeException('The course material file could not be removed.');
         }

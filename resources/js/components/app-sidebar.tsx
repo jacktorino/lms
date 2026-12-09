@@ -1,4 +1,4 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     BookPlus,
@@ -8,78 +8,66 @@ import {
     ChartNoAxesColumnIncreasing,
     UsersRound,
     Settings2,
-} from "lucide-react";
-import { NavMain } from "@/components/nav-main";
-import { NavUser } from "@/components/nav-user";
-import AppLogo from "@/components/app-logo";
+} from 'lucide-react';
+import { NavMain } from '@/components/nav-main';
 import {
     Sidebar,
     SidebarContent,
-    SidebarFooter,
     SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    SidebarTrigger,
-} from "@/components/ui/sidebar";
-import type { NavSection } from "@/types";
+} from '@/components/ui/sidebar';
+import type { NavSection } from '@/types';
 
 const learnerSections: NavSection[] = [
     {
-        label: "Monitor",
+        label: 'Monitor',
         items: [
-            { title: "Overview", href: "/", icon: LayoutGrid },
-            { title: "Course catalogue", href: "/courses", icon: BookOpen },
+            { title: 'Overview', href: '/', icon: LayoutGrid },
+            { title: 'Course catalogue', href: '/courses', icon: BookOpen },
         ],
     },
     {
-        label: "Learning",
+        label: 'Learning',
         items: [
             {
-                title: "My progress",
-                href: "/progress",
+                title: 'My progress',
+                href: '/progress',
                 icon: ChartNoAxesColumnIncreasing,
             },
-            { title: "Study materials", href: "/my-materials", icon: FileText },
+            { title: 'Study materials', href: '/my-materials', icon: FileText },
         ],
     },
 ];
 
 const adminSections: NavSection[] = [
     {
-        label: "Monitor",
+        label: 'Monitor',
         items: [
-            { title: "Dashboard", href: "/admin/dashboard", icon: LayoutGrid },
-            {
-                title: "Course catalogue",
-                href: "/admin/catalog",
-                icon: BookOpen,
-            },
+            { title: 'Dashboard', href: '/admin/dashboard', icon: LayoutGrid },
         ],
     },
     {
-        label: "Teaching",
+        label: 'Teaching',
         items: [
-            { title: "Manage courses", href: "/admin/catalog", icon: BookPlus },
+            { title: 'Manage courses', href: '/admin/catalog', icon: BookPlus },
         ],
     },
     {
-        label: "Administration",
+        label: 'Administration',
         items: [
-            { title: "User accounts", href: "/admin/users", icon: UsersRound },
+            { title: 'User accounts', href: '/admin/users', icon: UsersRound },
             {
-                title: "Manage enrollments",
-                href: "/admin/enrollments",
+                title: 'Manage enrollments',
+                href: '/admin/enrollments',
                 icon: ClipboardList,
             },
-            { title: "Settings", href: "/settings/profile", icon: Settings2 },
+            { title: 'Settings', href: '/settings/profile', icon: Settings2 },
         ],
     },
 ];
 
 export function AppSidebar() {
     const { auth } = usePage().props;
-    const isAdmin = auth.user?.role === "admin";
+    const isAdmin = auth.user?.role === 'admin';
     const navSections = isAdmin
         ? adminSections
         : auth.user
@@ -115,10 +103,6 @@ export function AppSidebar() {
             <SidebarContent className="group-data-[collapsible=icon]:items-center">
                 <NavMain sections={navSections} />
             </SidebarContent>
-
-            <SidebarFooter>
-                <NavUser />
-            </SidebarFooter>
         </Sidebar>
     );
 }

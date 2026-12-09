@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseSection;
 use App\Models\Lesson;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -23,7 +22,7 @@ class LearningCatalogController extends Controller
     {
         return Inertia::render('admin/catalog', [
             'courses' => Course::query()
-                ->with(['module:id,title', 'teacher:id,name'])
+                ->with('module:id,title')
                 ->withCount('lessons')
                 ->withCount('enrollments')
                 ->orderBy('title')
@@ -32,65 +31,76 @@ class LearningCatalogController extends Controller
                     'id' => $course->id,
                     'title' => $course->title,
                     'slug' => $course->slug,
+                    'summary' => $course->summary,
                     'module' => $course->module?->title,
                     'lesson_count' => $course->lessons_count,
-                    'teacher_id' => $course->teacher_id,
-                    'teacher' => $course->teacher?->name,
+                    'level' => $course->level,
+                    'duration_minutes' => $course->duration_minutes,
+                    'banner_url' => $course->banner_path ? Storage::disk('public')->url($course->banner_path) : null,
                     'enrollment_count' => $course->enrollments_count,
                     'status' => $course->effectiveStatus(),
                     'url' => route('courses.show', $course),
                 ])
                 ->all(),
-            'teachers' => User::query()->where('role', 'teacher')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
     public function storeCourse(Request $request): RedirectResponse
     {
+        $hasLesson = $request->hasAny([
+            'lesson_title',
+            'lesson_summary',
+            'lesson_content',
+            'lesson_duration_minutes',
+        ]);
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'summary' => ['required', 'string', 'max:2000'],
             'instructor' => ['nullable', 'string', 'max:150'],
             'level' => ['required', Rule::in(['Beginner', 'Intermediate', 'Advanced', 'All levels'])],
-            'lesson_title' => ['required', 'string', 'max:150'],
-            'lesson_summary' => ['required', 'string', 'max:1000'],
-            'lesson_content' => ['required', 'string', 'max:50000'],
-            'lesson_duration_minutes' => ['required', 'integer', 'between:1,600'],
-            'teacher_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'teacher')],
+            'lesson_title' => [$hasLesson ? 'required' : 'sometimes', 'string', 'max:150'],
+            'lesson_summary' => [$hasLesson ? 'required' : 'sometimes', 'string', 'max:1000'],
+            'lesson_content' => [$hasLesson ? 'required' : 'sometimes', 'string', 'max:50000'],
+            'lesson_duration_minutes' => [$hasLesson ? 'required' : 'sometimes', 'integer', 'between:1,600'],
             'banner' => ['nullable', 'image', 'max:5120'],
         ]);
         $bannerPath = $request->file('banner')?->store('course-banners', 'public');
-        $lessonSlug = Str::slug($validated['lesson_title']);
-        if ($lessonSlug === '') {
-            $lessonSlug = Str::lower(Str::random(12));
+        if ($request->hasFile('banner') && $bannerPath === false) {
+            throw new \RuntimeException('The course banner could not be stored.');
         }
-        $teacherName = isset($validated['teacher_id'])
-            ? User::query()->whereKey($validated['teacher_id'])->firstOrFail()->name
-            : 'Course instructor';
 
         try {
-            $course = DB::transaction(function () use ($validated, $lessonSlug, $bannerPath, $teacherName): Course {
+            $course = DB::transaction(function () use ($validated, $bannerPath): Course {
                 $course = Course::query()->create([
                     'learning_module_id' => null,
-                    'teacher_id' => $validated['teacher_id'] ?? null,
                     'title' => $validated['title'],
                     'slug' => $this->uniqueSlug(Course::class, $validated['title']),
                     'summary' => $validated['summary'],
-                    'instructor' => $validated['instructor'] ?: $teacherName,
+                    'instructor' => $validated['instructor'] ?? '',
                     'level' => $validated['level'],
-                    'duration_minutes' => $validated['lesson_duration_minutes'],
+                    'duration_minutes' => $validated['lesson_duration_minutes'] ?? 0,
                     'banner_path' => $bannerPath,
                     'sequence' => (int) Course::query()->max('sequence') + 1,
                 ]);
 
-                $course->lessons()->create([
-                    'title' => $validated['lesson_title'],
-                    'slug' => $lessonSlug,
-                    'summary' => $validated['lesson_summary'],
-                    'content' => $validated['lesson_content'],
-                    'duration_minutes' => $validated['lesson_duration_minutes'],
-                    'sequence' => 0,
+                $section = $course->sections()->create([
+                    'title' => 'Course content',
+                    'slug' => 'course-content',
+                    'sequence' => 1,
                 ]);
+
+                if (isset($validated['lesson_title'])) {
+                    $lessonSlug = Str::slug($validated['lesson_title']) ?: Str::lower(Str::random(12));
+                    $course->lessons()->create([
+                        'course_section_id' => $section->id,
+                        'title' => $validated['lesson_title'],
+                        'slug' => $lessonSlug,
+                        'summary' => $validated['lesson_summary'],
+                        'content' => $validated['lesson_content'],
+                        'duration_minutes' => $validated['lesson_duration_minutes'],
+                        'sequence' => 0,
+                    ]);
+                }
 
                 return $course;
             });
@@ -102,41 +112,30 @@ class LearningCatalogController extends Controller
             throw $exception;
         }
 
-        return to_route('courses.show', $course)->with('success', "{$course->title} course created with its first lesson.");
+        return to_route('courses.show', $course)->with('success', "{$course->title} course created. Start building its content.");
     }
 
-    public function assignTeacher(Request $request, Course $course): RedirectResponse
+    public function updateCourseDetails(Request $request, Course $course): RedirectResponse
     {
-        abort_if(
-            $course->isComplete() && $request->user()->role !== 'admin',
-            403,
-            'Completed courses cannot be changed by instructors.',
-        );
-
         $validated = $request->validate([
-            'teacher_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'teacher')],
+            'title' => ['required', 'string', 'max:150'],
+            'summary' => ['required', 'string', 'max:2000'],
+            'level' => ['required', Rule::in(['Beginner', 'Intermediate', 'Advanced', 'All levels'])],
         ]);
-        $teacherId = $validated['teacher_id'] ?? null;
-        $teacher = $teacherId === null
-            ? null
-            : User::query()->whereKey($teacherId)->firstOrFail();
+        $slug = Str::slug($validated['title']) ?: Str::lower(Str::random(12));
 
         $course->update([
-            'teacher_id' => $teacher?->id,
-            'instructor' => $teacher ? $teacher->name : $course->instructor,
+            ...$validated,
+            'slug' => $slug === $course->slug
+                ? $course->slug
+                : $this->uniqueSlug(Course::class, $validated['title']),
         ]);
 
-        return back()->with('success', 'Course teacher assignment updated.');
+        return to_route('courses.show', $course)->with('success', 'Course details updated.');
     }
 
     public function updateCourseBanner(Request $request, Course $course): RedirectResponse
     {
-        abort_if(
-            $course->isComplete() && $request->user()->role !== 'admin',
-            403,
-            'Completed courses cannot be changed by instructors.',
-        );
-
         $validated = $request->validate([
             'banner' => ['required_without:remove_banner', 'image', 'max:5120'],
             'remove_banner' => ['sometimes', 'boolean'],
@@ -163,8 +162,6 @@ class LearningCatalogController extends Controller
 
     public function storeSection(Request $request, Course $course): RedirectResponse
     {
-        abort_if($course->isComplete() && $request->user()->role !== 'admin', 403, 'Completed courses cannot be changed by instructors.');
-
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -201,21 +198,24 @@ class LearningCatalogController extends Controller
     public function updateSection(Request $request, Course $course, CourseSection $section): RedirectResponse
     {
         abort_unless($section->course_id === $course->id, 404);
-        abort_if($course->isComplete() && $request->user()->role !== 'admin', 403, 'Completed courses cannot be changed by instructors.');
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:2000'],
             'banner' => ['nullable', 'image', 'max:5120'],
+            'remove_banner' => ['sometimes', 'boolean'],
         ]);
         $previousBannerPath = $section->banner_path;
         $newBannerPath = $request->file('banner')?->store('course-sections', 'public');
+        $removeBanner = (bool) ($validated['remove_banner'] ?? false);
 
         try {
             $section->update([
                 'title' => $validated['title'],
                 'description' => $validated['description'] ?? null,
-                ...($newBannerPath ? ['banner_path' => $newBannerPath] : []),
+                'banner_path' => $removeBanner
+                    ? null
+                    : ($newBannerPath ?? $section->banner_path),
             ]);
         } catch (\Throwable $exception) {
             if ($newBannerPath) {
@@ -225,7 +225,7 @@ class LearningCatalogController extends Controller
             throw $exception;
         }
 
-        if ($newBannerPath && $previousBannerPath) {
+        if (($newBannerPath || $removeBanner) && $previousBannerPath) {
             Storage::disk('public')->delete($previousBannerPath);
         }
 
@@ -234,8 +234,6 @@ class LearningCatalogController extends Controller
 
     public function reorderSections(Request $request, Course $course): RedirectResponse
     {
-        abort_if($course->isComplete() && $request->user()->role !== 'admin', 403, 'Completed courses cannot be changed by instructors.');
-
         $validated = $request->validate([
             'sections' => ['required', 'array', 'min:1'],
             'sections.*' => ['required', 'integer', 'distinct', 'exists:course_sections,id'],
@@ -264,8 +262,6 @@ class LearningCatalogController extends Controller
 
     public function storeLesson(Request $request, Course $course): RedirectResponse
     {
-        abort_if($course->isComplete() && $request->user()->role !== 'admin', 403, 'Completed courses cannot be changed by instructors.');
-
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'summary' => ['required', 'string', 'max:1000'],
@@ -305,7 +301,6 @@ class LearningCatalogController extends Controller
     public function destroyLesson(Request $request, Course $course, Lesson $lesson): RedirectResponse
     {
         abort_unless($lesson->course_id === $course->id, 404);
-        abort_if($course->isComplete() && $request->user()->role !== 'admin', 403, 'Completed courses cannot be changed by instructors.');
 
         DB::transaction(function () use ($course, $lesson): void {
             $lesson->delete();

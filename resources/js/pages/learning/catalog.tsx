@@ -21,14 +21,14 @@ type Props = {
 type CourseFilter = 'all' | 'open' | 'in-progress' | 'completed';
 
 const colors: Record<string, string> = {
-    blue: 'bg-emerald-100 text-emerald-800',
-    orange: 'bg-emerald-100 text-emerald-800',
-    green: 'bg-emerald-100 text-emerald-700',
-    indigo: 'bg-emerald-100 text-emerald-800',
+    blue: 'bg-chart-1/10 text-chart-1',
+    orange: 'bg-chart-3/10 text-chart-3',
+    green: 'bg-chart-2/10 text-chart-2',
+    indigo: 'bg-chart-4/10 text-chart-4',
 };
 
 const selectClass =
-    'h-10 min-w-36 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10';
+    'h-10 min-w-36 rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10';
 
 export default function Catalog({ mode, modules, courses }: Props) {
     const { auth } = usePage<Props>().props;
@@ -53,7 +53,7 @@ export default function Catalog({ mode, modules, courses }: Props) {
         () =>
             courses.filter((course) => {
                 const matchesQuery =
-                    `${course.title} ${course.summary} ${course.module?.title ?? ''} ${course.teacher ?? course.instructor}`
+                    `${course.title} ${course.summary} ${course.module?.title ?? ''} ${course.instructor}`
                         .toLowerCase()
                         .includes(query);
                 const matchesModule =
@@ -94,29 +94,29 @@ export default function Catalog({ mode, modules, courses }: Props) {
             <Head title={mode === 'modules' ? 'Learning modules' : 'Courses'} />
             <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
                 <header className="mb-5">
-                    <p className="text-xs font-semibold tracking-wide text-emerald-800 uppercase">
+                    <p className="text-xs font-semibold tracking-wide text-primary uppercase">
                         University of the Visayas · Lifelong Learning
                     </p>
-                    <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+                    <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
                         {mode === 'modules' ? 'Learning modules' : 'Courses'}
                     </h1>
                 </header>
 
                 <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_260px]">
                     <section className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
+                        <div className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
                             {mode === 'courses' && (
                                 <div
                                     role="group"
                                     aria-label="Course layout"
-                                    className="flex rounded-md border border-slate-300 bg-white p-0.5"
+                                    className="flex rounded-md border border-border bg-card p-0.5"
                                 >
                                     <button
                                         type="button"
                                         aria-label="List view"
                                         aria-pressed={layout === 'list'}
                                         onClick={() => setLayout('list')}
-                                        className={`flex size-8 items-center justify-center rounded ${layout === 'list' ? 'bg-[#183a2a] text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                                        className={`flex size-8 items-center justify-center rounded ${layout === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}
                                     >
                                         <List className="size-4" />
                                     </button>
@@ -125,13 +125,13 @@ export default function Catalog({ mode, modules, courses }: Props) {
                                         aria-label="Grid view"
                                         aria-pressed={layout === 'grid'}
                                         onClick={() => setLayout('grid')}
-                                        className={`flex size-8 items-center justify-center rounded ${layout === 'grid' ? 'bg-[#183a2a] text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                                        className={`flex size-8 items-center justify-center rounded ${layout === 'grid' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}
                                     >
                                         <LayoutGrid className="size-4" />
                                     </button>
                                 </div>
                             )}
-                            <label className="flex h-10 min-w-52 flex-1 items-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-slate-500 sm:max-w-sm">
+                            <label className="flex h-10 min-w-52 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3 text-muted-foreground sm:max-w-sm">
                                 <Search className="size-4 shrink-0" />
                                 <span className="sr-only">Search {mode}</span>
                                 <input
@@ -142,7 +142,7 @@ export default function Catalog({ mode, modules, courses }: Props) {
                                         setPage(1);
                                     }}
                                     placeholder={`Search ${mode}`}
-                                    className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:ring-0"
+                                    className="w-full border-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-0"
                                 />
                             </label>
                             {mode === 'courses' && (
@@ -214,20 +214,20 @@ export default function Catalog({ mode, modules, courses }: Props) {
                                             setPageSize(event.target.value);
                                             setPage(1);
                                         }}
-                                        className="h-10 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700"
+                                        className="h-10 rounded-md border border-border bg-card px-2 text-sm text-foreground"
                                     >
                                         <option value="25">25</option>
                                         <option value="50">50</option>
                                         <option value="0">All</option>
                                     </select>
-                                    <span className="text-xs text-slate-500">
+                                    <span className="text-xs text-muted-foreground">
                                         per page
                                     </span>
                                 </>
                             )}
                         </div>
 
-                        <p className="py-3 text-xs text-slate-600">
+                        <p className="py-3 text-xs text-muted-foreground">
                             {mode === 'courses'
                                 ? `${filteredCourses.length} ${filteredCourses.length === 1 ? 'result' : 'results'}`
                                 : `${filteredModules.length} ${filteredModules.length === 1 ? 'module' : 'modules'}`}
@@ -240,7 +240,7 @@ export default function Catalog({ mode, modules, courses }: Props) {
                                         <Link
                                             key={module.id}
                                             href={`/modules/${module.slug}`}
-                                            className="group flex items-center gap-4 border border-slate-200 bg-white p-4 transition hover:border-emerald-300 hover:shadow-sm sm:p-5"
+                                            className="group flex items-center gap-4 border border-border bg-card p-4 transition hover:border-primary/30 hover:shadow-sm sm:p-5"
                                         >
                                             <span
                                                 className={`flex size-11 shrink-0 items-center justify-center text-sm font-semibold ${colors[module.color] ?? colors.indigo}`}
@@ -251,14 +251,14 @@ export default function Catalog({ mode, modules, courses }: Props) {
                                                 )}
                                             </span>
                                             <span className="min-w-0 flex-1">
-                                                <span className="block font-semibold text-slate-900 group-hover:text-emerald-800">
+                                                <span className="block font-semibold text-foreground group-hover:text-primary">
                                                     {module.title}
                                                 </span>
-                                                <span className="mt-1 line-clamp-2 block text-sm text-slate-500">
+                                                <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">
                                                     {module.description}
                                                 </span>
                                             </span>
-                                            <span className="hidden items-center gap-4 text-xs text-slate-500 sm:flex">
+                                            <span className="hidden items-center gap-4 text-xs text-muted-foreground sm:flex">
                                                 <span>
                                                     {module.course_count}{' '}
                                                     courses
@@ -298,9 +298,9 @@ export default function Catalog({ mode, modules, courses }: Props) {
                             filteredCourses.length > pageLimit && (
                                 <nav
                                     aria-label="Course results pages"
-                                    className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4"
+                                    className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"
                                 >
-                                    <p className="text-xs text-slate-600">
+                                    <p className="text-xs text-muted-foreground">
                                         Showing {firstItem + 1}–
                                         {Math.min(
                                             firstItem + pageLimit,
@@ -317,12 +317,12 @@ export default function Catalog({ mode, modules, courses }: Props) {
                                                     Math.max(1, current - 1),
                                                 )
                                             }
-                                            className="inline-flex h-9 items-center gap-1 border border-slate-300 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="inline-flex h-9 items-center gap-1 border border-border bg-card px-3 text-sm text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             <ChevronLeft className="size-4" />
                                             Previous
                                         </button>
-                                        <span className="text-xs text-slate-600">
+                                        <span className="text-xs text-muted-foreground">
                                             Page {page} of {pageCount}
                                         </span>
                                         <button
@@ -336,7 +336,7 @@ export default function Catalog({ mode, modules, courses }: Props) {
                                                     ),
                                                 )
                                             }
-                                            className="inline-flex h-9 items-center gap-1 border border-slate-300 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="inline-flex h-9 items-center gap-1 border border-border bg-card px-3 text-sm text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             Next
                                             <ChevronRight className="size-4" />
@@ -347,8 +347,8 @@ export default function Catalog({ mode, modules, courses }: Props) {
                     </section>
 
                     <aside className="space-y-4">
-                        <section className="border border-slate-200 bg-white">
-                            <h2 className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">
+                        <section className="border border-border bg-card">
+                            <h2 className="border-b border-border px-4 py-3 text-sm font-semibold text-foreground">
                                 Learning overview
                             </h2>
                             <div className="space-y-4 p-4">
@@ -370,29 +370,29 @@ export default function Catalog({ mode, modules, courses }: Props) {
                                 {auth.user && (
                                     <Link
                                         href="/progress"
-                                        className="block border-t border-slate-100 pt-3 text-sm font-medium text-emerald-800 hover:text-emerald-950"
+                                        className="block border-t border-border pt-3 text-sm font-medium text-primary hover:text-primary"
                                     >
                                         View my progress
                                     </Link>
                                 )}
                             </div>
                         </section>
-                        <section className="border border-slate-200 bg-white">
-                            <h2 className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">
+                        <section className="border border-border bg-card">
+                            <h2 className="border-b border-border px-4 py-3 text-sm font-semibold text-foreground">
                                 Learning modules
                             </h2>
-                            <div className="divide-y divide-slate-100">
+                            <div className="divide-y divide-border">
                                 {modules.map((module) => (
                                     <Link
                                         key={module.id}
                                         href={`/modules/${module.slug}`}
-                                        className="block px-4 py-3 text-sm text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-900"
+                                        className="block px-4 py-3 text-sm text-foreground transition hover:bg-accent hover:text-primary"
                                     >
                                         {module.title}
                                     </Link>
                                 ))}
                                 {!modules.length && (
-                                    <p className="px-4 py-3 text-sm text-slate-500">
+                                    <p className="px-4 py-3 text-sm text-muted-foreground">
                                         Modules will appear here.
                                     </p>
                                 )}
@@ -416,13 +416,13 @@ function OverviewItem({
 }) {
     return (
         <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center bg-emerald-50 text-emerald-800">
+            <span className="flex size-9 items-center justify-center bg-accent text-primary">
                 <Icon className="size-4" />
             </span>
-            <span className="min-w-0 flex-1 text-sm text-slate-600">
+            <span className="min-w-0 flex-1 text-sm text-muted-foreground">
                 {label}
             </span>
-            <span className="font-semibold text-slate-900 tabular-nums">
+            <span className="font-semibold text-foreground tabular-nums">
                 {value}
             </span>
         </div>
@@ -431,7 +431,7 @@ function OverviewItem({
 
 function EmptyState({ text }: { text: string }) {
     return (
-        <p className="border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+        <p className="border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
             {text}
         </p>
     );

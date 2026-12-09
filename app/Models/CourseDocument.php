@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<int, array<string, mixed>> $blocks
+ */
 #[Fillable(['course_id', 'course_section_id', 'title', 'hidden_from_students', 'blocks'])]
 class CourseDocument extends Model
 {

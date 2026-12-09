@@ -21,7 +21,6 @@ export type Course = {
     progress: number;
     materials: CourseMaterial[];
     banner_url?: string | null;
-    teacher?: string | null;
     sections?: CourseSection[];
     can_access_content?: boolean;
     can_participate?: boolean;
@@ -77,6 +76,7 @@ export type CourseSection = {
 export type CourseDocument = {
     id: number;
     title: string;
+    kind: 'document' | 'link';
     hidden_from_students: boolean;
     show_url: string;
 };

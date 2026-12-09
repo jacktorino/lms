@@ -10,7 +10,7 @@ class CreateLmsDemoUsersCommand extends Command
 {
     protected $signature = 'lms:demo-users';
 
-    protected $description = 'Create local demo accounts for each LMS role and print their credentials';
+    protected $description = 'Create local demo accounts for supported LMS roles and print their credentials';
 
     public function handle(): int
     {
@@ -22,7 +22,6 @@ class CreateLmsDemoUsersCommand extends Command
 
         $accounts = [
             ['name' => 'LMS Administrator', 'email' => 'admin@uvlifelonglearning.test', 'role' => 'admin'],
-            ['name' => 'LMS Teacher', 'email' => 'teacher@uvlifelonglearning.test', 'role' => 'teacher'],
             ['name' => 'LMS Student', 'email' => 'student@uvlifelonglearning.test', 'role' => 'student'],
         ];
         $credentials = [];

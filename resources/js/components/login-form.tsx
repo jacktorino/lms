@@ -7,7 +7,12 @@ import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
+import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { request } from '@/routes/password';
@@ -40,20 +45,25 @@ export function LoginForm({
                         {({ processing, errors }) => (
                             <FieldGroup>
                                 <div className="flex flex-col items-center gap-2 text-center">
-                                    <h1 className="text-2xl font-bold">Welcome back</h1>
+                                    <h1 className="text-2xl font-bold">
+                                        Welcome back
+                                    </h1>
                                     <p className="text-balance text-muted-foreground">
-                                        Sign in to continue to your learning account.
+                                        Sign in to continue to your learning
+                                        account.
                                     </p>
                                 </div>
 
                                 {status && (
-                                    <p className="text-center text-sm font-medium text-green-600">
+                                    <p className="text-center text-sm font-medium text-success">
                                         {status}
                                     </p>
                                 )}
 
                                 <Field>
-                                    <FieldLabel htmlFor="email">Email address</FieldLabel>
+                                    <FieldLabel htmlFor="email">
+                                        Email address
+                                    </FieldLabel>
                                     <Input
                                         id="email"
                                         name="email"
@@ -69,9 +79,14 @@ export function LoginForm({
 
                                 <Field>
                                     <div className="flex items-center">
-                                        <FieldLabel htmlFor="password">Password</FieldLabel>
+                                        <FieldLabel htmlFor="password">
+                                            Password
+                                        </FieldLabel>
                                         {canResetPassword && (
-                                            <TextLink href={request()} className="ml-auto text-sm">
+                                            <TextLink
+                                                href={request()}
+                                                className="ml-auto text-sm"
+                                            >
                                                 Forgot your password?
                                             </TextLink>
                                         )}
@@ -88,36 +103,41 @@ export function LoginForm({
 
                                 <Field>
                                     <Button type="submit" disabled={processing}>
-                                        {processing && <LoaderCircle className="animate-spin" />}
+                                        {processing && (
+                                            <LoaderCircle className="animate-spin" />
+                                        )}
                                         Log in
                                     </Button>
                                 </Field>
 
                                 <FieldDescription className="text-center">
-                                    Use the email address and password provided by your administrator.
+                                    Use the email address and password provided
+                                    by your administrator.
                                 </FieldDescription>
                             </FieldGroup>
                         )}
                     </Form>
 
-                    <div className="relative hidden min-h-[420px] min-w-0 overflow-hidden bg-zinc-950 md:block">
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(59,130,246,0.45),_transparent_55%),linear-gradient(135deg,_#111827,_#020617)]" />
-                        <div className="relative flex h-full flex-col justify-end p-10 text-white">
-                            <p className="text-sm font-medium uppercase tracking-[0.2em] text-blue-200">
+                    <div className="relative hidden min-h-[420px] min-w-0 overflow-hidden bg-inverse md:block">
+                        <div className="auth-spotlight absolute inset-0" />
+                        <div className="relative flex h-full flex-col justify-end p-10 text-primary-foreground">
+                            <p className="text-sm font-medium tracking-[0.2em] text-info uppercase">
                                 Learning management system
                             </p>
                             <h2 className="mt-3 text-3xl font-semibold tracking-tight">
                                 Keep learning. Keep growing.
                             </h2>
-                            <p className="mt-3 max-w-sm text-sm text-zinc-300">
-                                Access your courses, lessons, and progress from one place.
+                            <p className="mt-3 max-w-sm text-sm text-inverse-foreground/80">
+                                Access your courses, lessons, and progress from
+                                one place.
                             </p>
                         </div>
                     </div>
                 </CardContent>
             </Card>
             <FieldDescription className="px-6 text-center">
-                By continuing, you agree to our Terms of Service and Privacy Policy.
+                By continuing, you agree to our Terms of Service and Privacy
+                Policy.
             </FieldDescription>
         </div>
     );

@@ -1,6 +1,6 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@import "tw-animate-css";
+@import 'tw-animate-css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -9,9 +9,9 @@
 
 @theme {
     --font-sans:
-        "Gibson", "Urbanist", ui-sans-serif, system-ui, sans-serif,
-        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-        "Noto Color Emoji";
+        'Gibson', 'Urbanist', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -59,6 +59,14 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
+    --color-overlay: var(--overlay);
+    --color-inverse: var(--inverse);
+    --color-inverse-foreground: var(--inverse-foreground);
+    --color-qr-background: var(--qr-background);
 }
 
 :root {
@@ -77,7 +85,14 @@
     --accent: oklch(0.96 0.018 151);
     --accent-foreground: oklch(0.34 0.075 156);
     --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.985 0 0);
+    --success: #15803d;
+    --warning: #b45309;
+    --info: #2563eb;
+    --overlay: #000000;
+    --inverse: #111827;
+    --inverse-foreground: #ffffff;
+    --qr-background: #ffffff;
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.68 0.09 153);
@@ -98,38 +113,45 @@
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #0d1117;
+    --foreground: #e6edf3;
+    --card: #161b22;
+    --card-foreground: #e6edf3;
+    --popover: #161b22;
+    --popover-foreground: #e6edf3;
+    --primary: #2f81f7;
+    --primary-foreground: #ffffff;
+    --secondary: #21262d;
+    --secondary-foreground: #e6edf3;
+    --muted: #21262d;
+    --muted-foreground: #8b949e;
+    --accent: #1c2128;
+    --accent-foreground: #58a6ff;
+    --destructive: #da3633;
+    --destructive-foreground: #ffffff;
+    --success: #3fb950;
+    --warning: #d29922;
+    --info: #58a6ff;
+    --overlay: #000000;
+    --inverse: #010409;
+    --inverse-foreground: #e6edf3;
+    --qr-background: #ffffff;
+    --border: #30363d;
+    --input: #3d444d;
+    --ring: #2f81f7;
+    --chart-1: #58a6ff;
+    --chart-2: #3fb950;
+    --chart-3: #d29922;
+    --chart-4: #a371f7;
+    --chart-5: #f778ba;
+    --sidebar: #010409;
+    --sidebar-foreground: #e6edf3;
+    --sidebar-primary: #2f81f7;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #161b22;
+    --sidebar-accent-foreground: #e6edf3;
+    --sidebar-border: #30363d;
+    --sidebar-ring: #2f81f7;
 }
 
 @layer base {
@@ -139,9 +161,23 @@
 
     body {
         @apply bg-background text-foreground;
+        transition:
+            background-color 180ms ease,
+            color 180ms ease;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    :where(*, *::before, *::after) {
+        transition-property:
+            color, background-color, border-color, text-decoration-color, fill,
+            stroke, box-shadow;
+        transition-duration: 180ms;
+        transition-timing-function: ease;
     }
 }
-
 
 /* =====================================
    GLOBAL THEME SPREAD ANIMATION
@@ -159,25 +195,48 @@
 
 ::view-transition-new(root) {
     z-index: 9999;
-    animation: theme-spread 1500ms ease-in-out;
+    animation: theme-spread 650ms ease-in-out;
 }
 
 @keyframes theme-spread {
     from {
-        clip-path: circle(
-            0% at var(--theme-x, 50%) var(--theme-y, 50%)
-        );
+        clip-path: circle(0% at var(--theme-x, 50%) var(--theme-y, 50%));
     }
 
     to {
-        clip-path: circle(
-            150% at var(--theme-x, 50%) var(--theme-y, 50%)
-        );
+        clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 50%));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    :where(*, *::before, *::after) {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
     ::view-transition-new(root) {
         animation-duration: 0.01ms;
+    }
+}
+
+@layer components {
+    .auth-spotlight {
+        background-image:
+            radial-gradient(
+                circle at top right,
+                color-mix(in srgb, var(--primary) 45%, transparent),
+                transparent 55%
+            ),
+            linear-gradient(
+                135deg,
+                var(--inverse),
+                color-mix(in srgb, var(--inverse) 78%, var(--primary))
+            );
     }
 }

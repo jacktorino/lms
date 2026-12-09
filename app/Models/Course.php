@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property int $id
+ * @property string $title
+ * @property string $slug
  * @property int|null $learning_module_id
  * @property string $access_status
  * @property string $duration_mode
@@ -20,7 +23,6 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'learning_module_id',
-    'teacher_id',
     'title',
     'slug',
     'summary',
@@ -104,14 +106,6 @@ class Course extends Model
     }
 
     /**
-     * @return BelongsTo<User, $this>
-     */
-    public function teacher(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'teacher_id');
-    }
-
-    /**
      * @return HasMany<Lesson, $this>
      */
     public function lessons(): HasMany
@@ -133,6 +127,14 @@ class Course extends Model
     public function sections(): HasMany
     {
         return $this->hasMany(CourseSection::class)->orderBy('sequence');
+    }
+
+    /**
+     * @return HasMany<Assessment, $this>
+     */
+    public function assessments(): HasMany
+    {
+        return $this->hasMany(Assessment::class)->orderBy('position');
     }
 
     /**

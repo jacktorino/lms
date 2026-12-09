@@ -19,7 +19,7 @@ export function NavMain({ sections }: { sections: NavSection[] }) {
                     key={section.label}
                     className="p-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-1"
                 >
-                    <SidebarGroupLabel className="h-7 px-2 text-[10px] font-bold tracking-[0.16em] text-slate-400 uppercase group-data-[collapsible=icon]:hidden">
+                    <SidebarGroupLabel className="h-7 px-2 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase group-data-[collapsible=icon]:hidden">
                         {section.label}
                     </SidebarGroupLabel>
                     <SidebarMenu className="gap-1 group-data-[collapsible=icon]:w-auto group-data-[collapsible=icon]:items-center">

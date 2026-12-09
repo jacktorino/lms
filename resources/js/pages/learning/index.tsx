@@ -1,16 +1,18 @@
-import { Head, Link } from "@inertiajs/react";
+import { Head, Link } from '@inertiajs/react';
 import {
     BookOpen,
     BookOpenCheck,
     ArrowRight,
     LayoutGrid,
     List,
+    Mail,
+    Megaphone,
     Search,
     Sparkles,
-} from "lucide-react";
-import { useMemo, useState } from "react";
-import { CourseCard } from "@/components/learning/course-card";
-import type { Course, LearningModule } from "@/types/lms";
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CourseCard } from '@/components/learning/course-card';
+import type { Course, LearningModule } from '@/types/lms';
 
 type Props = {
     modules: LearningModule[];
@@ -19,11 +21,11 @@ type Props = {
 };
 
 function formatDayAndDate(date = new Date()): string {
-    return new Intl.DateTimeFormat("en-US", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
+    return new Intl.DateTimeFormat('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
     }).format(date);
     // Example output: "Tuesday, December 8, 2026"
 }
@@ -31,21 +33,21 @@ function formatDayAndDate(date = new Date()): string {
 function getTimeGreeting(date = new Date()): string {
     const hour = date.getHours();
 
-    if (hour < 12) return "Good morning";
-    if (hour < 18) return "Good afternoon";
-    return "Good evening";
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
 }
 
 export default function LearningHome({ modules, courses, auth }: Props) {
-    const [search, setSearch] = useState("");
-    const [layout, setLayout] = useState<"list" | "grid">("list");
+    const [search, setSearch] = useState('');
+    const [layout, setLayout] = useState<'list' | 'grid'>('list');
     const query = search.trim().toLowerCase();
     const greeting = getTimeGreeting();
     const formattedDate = formatDayAndDate();
     const filteredCourses = useMemo(
         () =>
             courses.filter((course) =>
-                `${course.title} ${course.summary} ${course.module?.title ?? ""} ${course.teacher ?? course.instructor}`
+                `${course.title} ${course.summary} ${course.module?.title ?? ''} ${course.instructor}`
                     .toLowerCase()
                     .includes(query),
             ),
@@ -62,8 +64,8 @@ export default function LearningHome({ modules, courses, auth }: Props) {
             }))
             .filter((group) => group.courses.length > 0),
         {
-            key: "other",
-            title: "Other courses",
+            key: 'other',
+            title: 'Other courses',
             courses: filteredCourses.filter((course) => !course.module),
         },
     ].filter((group) => group.courses.length > 0);
@@ -73,7 +75,7 @@ export default function LearningHome({ modules, courses, auth }: Props) {
     const completed = courses.filter(
         (course) => course.progress === 100,
     ).length;
-    const firstName = auth.user?.name.split(" ")[0];
+    const firstName = auth.user?.name.split(' ')[0];
 
     return (
         <>
@@ -81,7 +83,7 @@ export default function LearningHome({ modules, courses, auth }: Props) {
             <div className="p-3">
                 <header className="">
                     <div className="relative max-w-2xl p-2">
-                        <h1 className="text-4xl font-semibold text-dark">
+                        <h1 className="text-dark text-4xl font-semibold">
                             {firstName
                                 ? `${greeting}, ${firstName}`
                                 : `${greeting} · University of the Visayas Lifelong Learning`}
@@ -89,37 +91,55 @@ export default function LearningHome({ modules, courses, auth }: Props) {
                         <p className="mt-1 text-sm text-muted-foreground">
                             {formattedDate}
                         </p>
+                        {auth.user && (
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                <Link
+                                    href="/announcements"
+                                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground shadow-sm hover:border-primary/30 hover:bg-accent hover:text-primary"
+                                >
+                                    <Megaphone className="size-4" />
+                                    Announcements
+                                </Link>
+                                <Link
+                                    href="/messages"
+                                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground shadow-sm hover:border-primary/30 hover:bg-accent hover:text-primary"
+                                >
+                                    <Mail className="size-4" />
+                                    Messages
+                                </Link>
+                            </div>
+                        )}
                     </div>
                 </header>
 
                 <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_260px]">
                     <section className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
+                        <div className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
                             <div
                                 role="group"
                                 aria-label="Course layout"
-                                className="flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+                                className="flex rounded-xl border border-border bg-card p-1 shadow-sm"
                             >
                                 <button
                                     type="button"
                                     aria-label="List view"
-                                    aria-pressed={layout === "list"}
-                                    onClick={() => setLayout("list")}
-                                    className={`flex size-8 items-center justify-center rounded-lg ${layout === "list" ? "bg-[#183a2a] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+                                    aria-pressed={layout === 'list'}
+                                    onClick={() => setLayout('list')}
+                                    className={`flex size-8 items-center justify-center rounded-lg ${layout === 'list' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-muted'}`}
                                 >
                                     <List className="size-4" />
                                 </button>
                                 <button
                                     type="button"
                                     aria-label="Grid view"
-                                    aria-pressed={layout === "grid"}
-                                    onClick={() => setLayout("grid")}
-                                    className={`flex size-8 items-center justify-center rounded-lg ${layout === "grid" ? "bg-[#183a2a] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+                                    aria-pressed={layout === 'grid'}
+                                    onClick={() => setLayout('grid')}
+                                    className={`flex size-8 items-center justify-center rounded-lg ${layout === 'grid' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-muted'}`}
                                 >
                                     <LayoutGrid className="size-4" />
                                 </button>
                             </div>
-                            <label className="flex h-11 min-w-52 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-slate-500 shadow-sm sm:max-w-sm">
+                            <label className="flex h-11 min-w-52 flex-1 items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-muted-foreground shadow-sm sm:max-w-sm">
                                 <Search className="size-4 shrink-0" />
                                 <span className="sr-only">Search courses</span>
                                 <input
@@ -129,28 +149,28 @@ export default function LearningHome({ modules, courses, auth }: Props) {
                                         setSearch(event.target.value)
                                     }
                                     placeholder="Find your next course"
-                                    className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:ring-0"
+                                    className="w-full border-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-0"
                                 />
                             </label>
-                            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-900">
-                                {filteredCourses.length}{" "}
+                            <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-primary">
+                                {filteredCourses.length}{' '}
                                 {filteredCourses.length === 1
-                                    ? "result"
-                                    : "results"}
+                                    ? 'result'
+                                    : 'results'}
                             </span>
                         </div>
 
                         {groups.length > 0 ? (
                             groups.map((group) => (
                                 <section key={group.key} className="mt-4">
-                                    <h2 className="mb-3 text-sm font-semibold text-slate-800">
+                                    <h2 className="mb-3 text-sm font-semibold text-foreground">
                                         {group.title}
                                     </h2>
                                     <div
                                         className={
-                                            layout === "list"
-                                                ? "space-y-3"
-                                                : "grid gap-4 sm:grid-cols-2 2xl:grid-cols-3"
+                                            layout === 'list'
+                                                ? 'space-y-3'
+                                                : 'grid gap-4 sm:grid-cols-2 2xl:grid-cols-3'
                                         }
                                     >
                                         {group.courses.map((course) => (
@@ -164,18 +184,18 @@ export default function LearningHome({ modules, courses, auth }: Props) {
                                 </section>
                             ))
                         ) : (
-                            <div className="mt-4 border border-dashed border-slate-300 bg-white p-10 text-center">
-                                <Search className="mx-auto size-7 text-slate-400" />
-                                <h2 className="mt-3 font-semibold text-slate-900">
+                            <div className="mt-4 border border-dashed border-border bg-card p-10 text-center">
+                                <Search className="mx-auto size-7 text-muted-foreground" />
+                                <h2 className="mt-3 font-semibold text-foreground">
                                     No courses found
                                 </h2>
-                                <p className="mt-1 text-sm text-slate-500">
+                                <p className="mt-1 text-sm text-muted-foreground">
                                     Try another search or explore the course
                                     catalog.
                                 </p>
                                 <Link
                                     href="/courses"
-                                    className="mt-4 inline-flex text-sm font-semibold text-emerald-800 hover:text-emerald-950"
+                                    className="mt-4 inline-flex text-sm font-semibold text-primary hover:text-primary"
                                 >
                                     Browse all courses
                                 </Link>
@@ -184,11 +204,11 @@ export default function LearningHome({ modules, courses, auth }: Props) {
                     </section>
 
                     <aside className="space-y-4">
-                        <section className="rounded-2xl border border-slate-200/90 bg-white shadow-sm">
-                            <h2 className="border-b border-slate-100 px-5 py-4 text-sm font-semibold text-slate-900">
+                        <section className="rounded-2xl border border-border/90 bg-card shadow-sm">
+                            <h2 className="border-b border-border px-5 py-4 text-sm font-semibold text-foreground">
                                 {auth.user
-                                    ? "Learning overview"
-                                    : "Get started"}
+                                    ? 'Learning overview'
+                                    : 'Get started'}
                             </h2>
                             {auth.user ? (
                                 <div className="space-y-4 p-5">
@@ -209,21 +229,21 @@ export default function LearningHome({ modules, courses, auth }: Props) {
                                     />
                                     <Link
                                         href="/progress"
-                                        className="group flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-medium text-emerald-800 hover:text-emerald-950"
+                                        className="group flex items-center justify-between border-t border-border pt-4 text-sm font-medium text-primary hover:text-primary"
                                     >
-                                        View my progress{" "}
+                                        View my progress{' '}
                                         <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                                     </Link>
                                 </div>
                             ) : (
                                 <div className="p-4">
-                                    <p className="text-sm leading-6 text-slate-600">
+                                    <p className="text-sm leading-6 text-muted-foreground">
                                         Sign in to open your courses and save
                                         learning progress.
                                     </p>
                                     <Link
                                         href="/login"
-                                        className="mt-3 inline-flex h-9 items-center rounded-md bg-[#183a2a] px-3 text-sm font-semibold text-white hover:bg-[#102b20]"
+                                        className="mt-3 inline-flex h-9 items-center rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                                     >
                                         Sign in
                                     </Link>
@@ -231,35 +251,35 @@ export default function LearningHome({ modules, courses, auth }: Props) {
                             )}
                         </section>
 
-                        <section className="border border-slate-200 bg-white">
-                            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                                <h2 className="text-sm font-semibold text-slate-900">
+                        <section className="border border-border bg-card">
+                            <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                                <h2 className="text-sm font-semibold text-foreground">
                                     Learning modules
                                 </h2>
                                 <Link
                                     href="/modules"
-                                    className="text-xs font-medium text-emerald-800 hover:text-emerald-950"
+                                    className="text-xs font-medium text-primary hover:text-primary"
                                 >
                                     All
                                 </Link>
                             </div>
-                            <div className="divide-y divide-slate-100">
+                            <div className="divide-y divide-border">
                                 {modules.map((module) => (
                                     <Link
                                         key={module.id}
                                         href={`/modules/${module.slug}`}
-                                        className="block px-4 py-3 text-sm text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-900"
+                                        className="block px-4 py-3 text-sm text-foreground transition hover:bg-accent hover:text-primary"
                                     >
                                         <span className="block font-medium">
                                             {module.title}
                                         </span>
-                                        <span className="mt-1 block text-xs text-slate-500">
+                                        <span className="mt-1 block text-xs text-muted-foreground">
                                             {module.course_count} courses
                                         </span>
                                     </Link>
                                 ))}
                                 {!modules.length && (
-                                    <p className="px-4 py-3 text-sm text-slate-500">
+                                    <p className="px-4 py-3 text-sm text-muted-foreground">
                                         Modules will appear here.
                                     </p>
                                 )}
@@ -283,13 +303,13 @@ function OverviewRow({
 }) {
     return (
         <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center bg-emerald-50 text-emerald-800">
+            <span className="flex size-9 items-center justify-center bg-accent text-primary">
                 <Icon className="size-4" />
             </span>
-            <span className="min-w-0 flex-1 text-sm text-slate-600">
+            <span className="min-w-0 flex-1 text-sm text-muted-foreground">
                 {label}
             </span>
-            <span className="font-semibold text-slate-900 tabular-nums">
+            <span className="font-semibold text-foreground tabular-nums">
                 {value}
             </span>
         </div>

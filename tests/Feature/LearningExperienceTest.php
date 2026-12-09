@@ -12,6 +12,7 @@ use App\Models\User;
 use Database\Seeders\LearningContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -224,16 +225,16 @@ class LearningExperienceTest extends TestCase
                 ->where('lessons.0.completed', true));
     }
 
-    public function test_teacher_can_set_a_prerequisite_and_students_cannot_skip_it(): void
+    public function test_admin_can_set_a_prerequisite_and_students_cannot_skip_it(): void
     {
         $this->seed(LearningContentSeeder::class);
         $course = Course::query()->where('slug', 'everyday-digital-essentials')->firstOrFail();
         $lessons = $course->lessons()->get();
-        $teacher = User::factory()->create(['role' => 'teacher', 'email_verified_at' => now()]);
+        $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
         $student = User::factory()->create(['role' => 'student', 'email_verified_at' => now()]);
         CourseEnrollment::query()->create(['course_id' => $course->id, 'user_id' => $student->id]);
 
-        $this->actingAs($teacher)
+        $this->actingAs($admin)
             ->patch(route('lessons.prerequisite', $lessons[0]), ['requires_completion' => true])
             ->assertRedirect();
 
@@ -309,17 +310,17 @@ class LearningExperienceTest extends TestCase
         ]);
     }
 
-    public function test_teacher_can_upload_course_material_and_students_can_download_it(): void
+    public function test_admin_can_upload_course_material_and_students_can_download_it(): void
     {
         Storage::fake('local');
         $this->seed(LearningContentSeeder::class);
         $course = Course::query()->where('slug', 'everyday-digital-essentials')->firstOrFail();
-        $teacher = User::factory()->create(['role' => 'teacher', 'email_verified_at' => now()]);
+        $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
         $student = User::factory()->create(['role' => 'student', 'email_verified_at' => now()]);
         CourseEnrollment::query()->create(['course_id' => $course->id, 'user_id' => $student->id]);
         $file = UploadedFile::fake()->createWithContent('course-notes.txt', 'Lesson notes');
 
-        $this->actingAs($teacher)
+        $this->actingAs($admin)
             ->post(route('materials.store', $course), ['file' => $file])
             ->assertRedirect();
 
@@ -355,19 +356,19 @@ class LearningExperienceTest extends TestCase
             'slug' => 'other-module',
             'sequence' => 1,
         ]);
-        $teacher = User::factory()->create(['role' => 'teacher', 'email_verified_at' => now()]);
+        $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
         $student = User::factory()->create(['role' => 'student', 'email_verified_at' => now()]);
         CourseEnrollment::query()->create(['course_id' => $course->id, 'user_id' => $student->id]);
         $file = UploadedFile::fake()->createWithContent('module-intro.pdf', 'Module introduction');
 
-        $this->actingAs($teacher)
+        $this->actingAs($admin)
             ->post(route('materials.store', $course), [
                 'file' => UploadedFile::fake()->createWithContent('wrong-module.pdf', 'Wrong course'),
                 'course_section_id' => $otherSection->id,
             ])
             ->assertSessionHasErrors('course_section_id');
 
-        $this->actingAs($teacher)
+        $this->actingAs($admin)
             ->post(route('materials.store', $course), [
                 'file' => $file,
                 'course_section_id' => $section->id,
@@ -381,10 +382,10 @@ class LearningExperienceTest extends TestCase
         $this->actingAs($student)
             ->get(route('courses.show', $course))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('course.sections.0.title', 'Module 1')
-                ->where('course.sections.0.description', 'Introduction to the course.')
-                ->where('course.sections.0.materials.0.title', 'module-intro.pdf')
-                ->where('course.sections.0.materials.0.course_section_id', $section->id)
+                ->where('course.sections.1.title', 'Module 1')
+                ->where('course.sections.1.description', 'Introduction to the course.')
+                ->where('course.sections.1.materials.0.title', 'module-intro.pdf')
+                ->where('course.sections.1.materials.0.course_section_id', $section->id)
                 ->has('course.materials', 0));
     }
 
@@ -432,8 +433,9 @@ class LearningExperienceTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.users.role', $student), ['role' => 'teacher'])
-            ->assertRedirect();
-        $this->assertDatabaseHas('users', ['id' => $student->id, 'role' => 'teacher']);
+            ->assertSessionHasErrors('role');
+        $this->assertDatabaseHas('users', ['id' => $student->id, 'role' => 'student']);
+        $this->assertFalse(Route::has('admin.courses.teacher'));
 
         $this->actingAs($admin)
             ->patch(route('admin.users.role', $admin), ['role' => 'student'])
@@ -466,13 +468,13 @@ class LearningExperienceTest extends TestCase
         ]);
     }
 
-    public function test_an_authorized_teacher_can_add_a_lesson_to_a_course(): void
+    public function test_an_admin_can_add_a_lesson_to_a_course(): void
     {
         $this->seed(LearningContentSeeder::class);
         $course = Course::query()->where('slug', 'everyday-digital-essentials')->firstOrFail();
-        $teacher = User::factory()->create(['role' => 'teacher', 'email_verified_at' => now()]);
+        $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
 
-        $this->actingAs($teacher)
+        $this->actingAs($admin)
             ->post(route('lessons.store', $course), [
                 'title' => 'A clearer digital routine',
                 'summary' => 'Build a habit for managing your day online.',

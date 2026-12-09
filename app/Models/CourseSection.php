@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $course_id
+ * @property string $title
+ */
 #[Fillable(['course_id', 'title', 'slug', 'description', 'banner_path', 'sequence'])]
 class CourseSection extends Model
 {
@@ -40,5 +45,13 @@ class CourseSection extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(CourseDocument::class);
+    }
+
+    /**
+     * @return HasMany<Assessment, $this>
+     */
+    public function assessments(): HasMany
+    {
+        return $this->hasMany(Assessment::class)->orderBy('position');
     }
 }

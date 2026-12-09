@@ -19,13 +19,13 @@ export default function LearningMaterials({ materials }: Props) {
             <Head title="Study materials" />
             <div className="mx-auto min-h-[calc(100vh-5rem)] max-w-[1440px] px-4 py-8 sm:px-7 lg:px-10">
                 <header className="mb-8">
-                    <p className="text-sm font-medium text-emerald-800">
+                    <p className="text-sm font-medium text-primary">
                         Your course resources
                     </p>
-                    <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">
+                    <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
                         Study materials
                     </h1>
-                    <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
                         Find and download files shared with your courses, all in
                         one place.
                     </p>
@@ -39,10 +39,10 @@ export default function LearningMaterials({ materials }: Props) {
                         {materials.map((material) => (
                             <article
                                 key={material.id}
-                                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md"
+                                className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-border hover:shadow-md"
                             >
                                 <div className="flex items-start gap-3">
-                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
                                         {material.is_video ? (
                                             <Video className="size-5" />
                                         ) : (
@@ -50,10 +50,10 @@ export default function LearningMaterials({ materials }: Props) {
                                         )}
                                     </span>
                                     <div className="min-w-0 flex-1">
-                                        <h2 className="truncate font-semibold text-slate-900">
+                                        <h2 className="truncate font-semibold text-foreground">
                                             {material.title}
                                         </h2>
-                                        <p className="mt-1 text-xs text-slate-500">
+                                        <p className="mt-1 text-xs text-muted-foreground">
                                             {material.mime_type}
                                             <span aria-hidden="true"> · </span>
                                             {formatFileSize(material.size)}
@@ -64,7 +64,7 @@ export default function LearningMaterials({ materials }: Props) {
                                 {material.course && (
                                     <Link
                                         href={`/courses/${material.course.slug}`}
-                                        className="mt-5 inline-flex items-center gap-2 border-t border-slate-100 pt-4 text-sm font-medium text-slate-600 transition hover:text-emerald-800"
+                                        className="mt-5 inline-flex items-center gap-2 border-t border-border pt-4 text-sm font-medium text-muted-foreground transition hover:text-primary"
                                     >
                                         <BookOpen className="size-4 shrink-0" />
                                         <span className="truncate">
@@ -76,7 +76,7 @@ export default function LearningMaterials({ materials }: Props) {
                                 <a
                                     href={material.download_url}
                                     download
-                                    className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 text-sm font-semibold text-white transition hover:bg-emerald-900"
+                                    className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                                 >
                                     <ArrowDownToLine className="size-4" />
                                     {material.is_video
@@ -87,18 +87,18 @@ export default function LearningMaterials({ materials }: Props) {
                         ))}
                     </section>
                 ) : (
-                    <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                        <FileText className="mx-auto size-8 text-slate-400" />
-                        <h2 className="mt-3 font-semibold text-slate-900">
+                    <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
+                        <FileText className="mx-auto size-8 text-muted-foreground" />
+                        <h2 className="mt-3 font-semibold text-foreground">
                             No study materials yet
                         </h2>
-                        <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">
-                            Materials shared by your instructors will appear
-                            here. Browse your courses to get started.
+                        <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-muted-foreground">
+                            Materials shared in your courses will appear here.
+                            Browse your courses to get started.
                         </p>
                         <Link
                             href="/courses"
-                            className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-800 px-4 text-sm font-semibold text-white transition hover:bg-emerald-900"
+                            className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                         >
                             <BookOpen className="size-4" />
                             Explore courses

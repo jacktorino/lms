@@ -4,23 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\CourseDocument;
+use App\Support\RichContentSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CourseDocumentController extends Controller
 {
     public function store(Request $request, Course $course): RedirectResponse
     {
-        abort_if($course->isComplete() && $request->user()->role !== 'admin', 403, 'Completed courses cannot be changed by instructors.');
-
         $blocks = $request->input('blocks', []);
         $rules = [
             'course_section_id' => [
@@ -31,7 +30,7 @@ class CourseDocumentController extends Controller
             'title' => ['required', 'string', 'max:150'],
             'hidden_from_students' => ['required', 'boolean'],
             'blocks' => ['required', 'array', 'min:1', 'max:30'],
-            'blocks.*.type' => ['required', Rule::in(['content', 'divider', 'image', 'file'])],
+            'blocks.*.type' => ['required', Rule::in(['content', 'divider', 'image', 'file', 'link'])],
             'blocks.*.content' => ['nullable', 'string', 'max:50000'],
         ];
 
@@ -50,6 +49,9 @@ class CourseDocumentController extends Controller
                     File::types(['mp4', 'webm', 'mov', 'avi', 'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt'])
                         ->max('200mb'),
                 ];
+            } elseif (($block['type'] ?? null) === 'link') {
+                $rules["blocks.{$index}.title"] = ['required', 'string', 'max:150'];
+                $rules["blocks.{$index}.url"] = ['required', 'url:http,https', 'max:2048'];
             }
         }
 
@@ -60,14 +62,14 @@ class CourseDocumentController extends Controller
         $storedFiles = [];
 
         try {
-            $document = DB::transaction(function () use ($validated, $request, $course, $sectionId, &$storedImages, &$storedFiles): CourseDocument {
+            $document = DB::transaction(function () use ($validated, $course, $sectionId, &$storedImages, &$storedFiles): CourseDocument {
                 $documentBlocks = [];
 
                 foreach ($validated['blocks'] as $index => $block) {
                     if ($block['type'] === 'content') {
                         $documentBlocks[] = [
                             'type' => 'content',
-                            'content' => $this->sanitizeRichContent($block['content']),
+                            'content' => RichContentSanitizer::sanitize($block['content']),
                         ];
 
                         continue;
@@ -75,6 +77,16 @@ class CourseDocumentController extends Controller
 
                     if ($block['type'] === 'divider') {
                         $documentBlocks[] = ['type' => 'divider'];
+
+                        continue;
+                    }
+
+                    if ($block['type'] === 'link') {
+                        $documentBlocks[] = [
+                            'type' => 'link',
+                            'title' => $block['title'],
+                            'url' => $block['url'],
+                        ];
 
                         continue;
                     }
@@ -142,7 +154,7 @@ class CourseDocumentController extends Controller
             if ($block['type'] === 'content') {
                 return [
                     'type' => 'content',
-                    'content' => $this->sanitizeRichContent($block['content']),
+                    'content' => RichContentSanitizer::sanitize($block['content']),
                 ];
             }
 
@@ -162,6 +174,14 @@ class CourseDocumentController extends Controller
                 ];
             }
 
+            if ($block['type'] === 'link') {
+                return [
+                    'type' => 'link',
+                    'title' => $block['title'],
+                    'url' => $block['url'],
+                ];
+            }
+
             return $block;
         })->all();
 
@@ -176,120 +196,6 @@ class CourseDocumentController extends Controller
                 'blocks' => $blocks,
             ],
         ]);
-    }
-
-    private function sanitizeRichContent(string $content): string
-    {
-        $allowedTags = [
-            'a', 'b', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'font',
-            'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol', 'p',
-            'pre', 's', 'span', 'strike', 'strong', 'sub', 'sup', 'table',
-            'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul',
-        ];
-        $removedTags = ['audio', 'embed', 'iframe', 'object', 'script', 'style', 'svg', 'video'];
-        $previousErrorSetting = libxml_use_internal_errors(true);
-        $document = new \DOMDocument('1.0', 'UTF-8');
-
-        try {
-            $document->loadHTML(
-                '<?xml encoding="UTF-8"><!doctype html><html><body><div id="rich-content">'.$content.'</div></body></html>',
-                LIBXML_NONET | LIBXML_HTML_NODEFDTD,
-            );
-        } finally {
-            libxml_clear_errors();
-            libxml_use_internal_errors($previousErrorSetting);
-        }
-
-        $container = (new \DOMXPath($document))->query('//*[@id="rich-content"]')->item(0);
-        if (! $container) {
-            return '';
-        }
-
-        $sanitizeChildren = function (\DOMNode $parent) use (&$sanitizeChildren, $allowedTags, $removedTags): void {
-            foreach (iterator_to_array($parent->childNodes) as $child) {
-                if (! $child instanceof \DOMElement) {
-                    continue;
-                }
-
-                $tag = strtolower($child->tagName);
-                if (in_array($tag, $removedTags, true)) {
-                    $parent->removeChild($child);
-
-                    continue;
-                }
-
-                $sanitizeChildren($child);
-                if (! in_array($tag, $allowedTags, true)) {
-                    while ($child->firstChild) {
-                        $parent->insertBefore($child->firstChild, $child);
-                    }
-                    $parent->removeChild($child);
-
-                    continue;
-                }
-
-                foreach (iterator_to_array($child->attributes) as $attribute) {
-                    $name = strtolower($attribute->name);
-                    $value = trim($attribute->value);
-                    $keep = false;
-
-                    if ($name === 'href' && $tag === 'a') {
-                        $scheme = parse_url($value, PHP_URL_SCHEME);
-                        $keep = $value !== ''
-                            && ! str_starts_with($value, '//')
-                            && ($scheme === null || (is_string($scheme) && in_array(strtolower($scheme), ['http', 'https', 'mailto'], true)));
-                    } elseif ($name === 'title') {
-                        $keep = true;
-                    } elseif ($name === 'face' && $tag === 'font') {
-                        $keep = preg_match('/^[a-z0-9 ,_-]{1,100}$/i', $value) === 1;
-                    } elseif ($name === 'size' && $tag === 'font') {
-                        $keep = preg_match('/^[1-7]$/', $value) === 1;
-                    } elseif (in_array($name, ['colspan', 'rowspan'], true) && in_array($tag, ['td', 'th'], true)) {
-                        $keep = preg_match('/^[1-9][0-9]{0,2}$/', $value) === 1;
-                    } elseif ($name === 'style') {
-                        $safeStyles = [];
-                        foreach (explode(';', $value) as $declaration) {
-                            if (! str_contains($declaration, ':')) {
-                                continue;
-                            }
-
-                            [$property, $styleValue] = array_map('trim', explode(':', $declaration, 2));
-                            $property = strtolower($property);
-                            $styleValue = strtolower($styleValue);
-                            if ($property === 'text-align' && in_array($styleValue, ['left', 'center', 'right', 'justify'], true)) {
-                                $safeStyles[] = "{$property}: {$styleValue}";
-                            } elseif (in_array($property, ['color', 'background-color'], true)
-                                && preg_match('/^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\([0-9\s.,%]+\))$/i', $styleValue) === 1) {
-                                $safeStyles[] = "{$property}: {$styleValue}";
-                            } elseif ($property === 'font-size'
-                                && preg_match('/^[0-9.]{1,6}(px|pt|em|rem|%)$/', $styleValue) === 1) {
-                                $safeStyles[] = "{$property}: {$styleValue}";
-                            } elseif ($property === 'font-family'
-                                && preg_match('/^[a-z0-9 ,_"\'-]{1,100}$/i', $styleValue) === 1) {
-                                $safeStyles[] = "{$property}: {$styleValue}";
-                            }
-                        }
-                        if ($safeStyles !== []) {
-                            $child->setAttribute('style', implode('; ', $safeStyles));
-                            continue;
-                        }
-                    }
-
-                    if (! $keep) {
-                        $child->removeAttributeNode($attribute);
-                    }
-                }
-            }
-        };
-
-        $sanitizeChildren($container);
-
-        $result = '';
-        foreach ($container->childNodes as $child) {
-            $result .= $document->saveHTML($child);
-        }
-
-        return $result;
     }
 
     public function download(Request $request, Course $course, CourseDocument $document, int $index): StreamedResponse

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\CourseDocument;
 use App\Models\CourseMaterial;
 use App\Models\CourseSection;
 use App\Models\LearningModule;
@@ -66,7 +67,7 @@ class LearningController extends Controller
         $user = $request->user();
         $courses = Course::query()
             ->whereHas('enrollments', fn (Builder $enrollments) => $enrollments->where('user_id', $user->id))
-            ->with(['module', 'teacher'])
+            ->with('module')
             ->withCount('lessons')
             ->withCount([
                 'lessons as completed_lessons_count' => fn (Builder $lessons) => $lessons->whereHas(
@@ -144,10 +145,25 @@ class LearningController extends Controller
 
     public function showCourse(Request $request, Course $course): Response
     {
-        $course->load('module', 'lessons', 'materials', 'sections.materials', 'sections.documents', 'teacher');
+        $course->load('module', 'lessons', 'materials', 'sections.materials', 'sections.documents');
         $user = $request->user();
+        if ($user?->role === 'student') {
+            $course->setRelation(
+                'sections',
+                $course->sections->map(function (CourseSection $section): CourseSection {
+                    $section->setRelation(
+                        'documents',
+                        $section->documents
+                            ->reject(fn (CourseDocument $document): bool => $document->hidden_from_students)
+                            ->values(),
+                    );
+
+                    return $section;
+                }),
+            );
+        }
         $status = $course->effectiveStatus();
-        $isStaff = in_array($user?->role, ['admin', 'teacher'], true);
+        $isStaff = $user?->isAdmin() ?? false;
         $isEnrolledStudent = $user?->role === 'student'
             && $status !== 'closed'
             && $course->enrollments()->where('user_id', $user->id)->exists();
@@ -165,17 +181,6 @@ class LearningController extends Controller
             : ($status === 'complete'
                 ? 'This course is complete. You can review content, but participation is closed.'
                 : 'Course content is available to enrolled students. Contact your administrator to enroll.');
-        if ($user?->role === 'student') {
-            $courseData['sections'] = collect($courseData['sections'])
-                ->map(fn (array $section): array => [
-                    ...$section,
-                    'documents' => array_values(array_filter(
-                        $section['documents'],
-                        fn (array $document): bool => ! $document['hidden_from_students'],
-                    )),
-                ])
-                ->all();
-        }
         if (! $canAccessContent) {
             $courseData['materials'] = [];
             $courseData['sections'] = [];
@@ -236,7 +241,7 @@ class LearningController extends Controller
                 'title' => $course->title,
                 'slug' => $course->slug,
                 'effective_status' => $course->effectiveStatus(),
-                'can_participate' => ($user->role === 'admin' || $user->role === 'teacher')
+                'can_participate' => $user->isAdmin()
                     ? ! $course->isComplete()
                     : $course->effectiveStatus() === 'open',
             ],
@@ -352,12 +357,6 @@ class LearningController extends Controller
 
     public function updatePrerequisite(Request $request, Lesson $lesson): RedirectResponse
     {
-        abort_if(
-            $lesson->course->isComplete() && $request->user()->role !== 'admin',
-            403,
-            'Completed courses cannot be changed by instructors.',
-        );
-
         $validated = $request->validate([
             'requires_completion' => ['required', 'boolean'],
         ]);
@@ -434,7 +433,7 @@ class LearningController extends Controller
     private function courseDataList(?User $user, ?Collection $ids = null): array
     {
         $query = Course::query()
-            ->with(['module', 'teacher'])
+            ->with('module')
             ->withCount('lessons');
 
         if ($user) {
@@ -510,7 +509,6 @@ class LearningController extends Controller
                     ->values()
                     ->all()
                 : [],
-            'teacher' => $course->teacher?->name,
             'banner_url' => $course->banner_path ? Storage::disk('public')->url($course->banner_path) : null,
             'sections' => $course->relationLoaded('sections')
                 ? $course->sections->map(fn (CourseSection $section): array => [
@@ -526,6 +524,9 @@ class LearningController extends Controller
                         ? $section->documents->map(fn ($document): array => [
                             'id' => $document->id,
                             'title' => $document->title,
+                            'kind' => count($document->blocks) === 1 && ($document->blocks[0]['type'] ?? null) === 'link'
+                                ? 'link'
+                                : 'document',
                             'hidden_from_students' => $document->hidden_from_students,
                             'show_url' => route('documents.show', [$course, $document]),
                         ])->all()

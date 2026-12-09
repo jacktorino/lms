@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Course;
+use App\Models\CourseSection;
 use App\Models\LearningModule;
 use App\Models\Lesson;
 use Illuminate\Database\Seeder;
@@ -22,7 +23,6 @@ class LearningContentSeeder extends Seeder
                         'title' => 'Everyday digital essentials',
                         'slug' => 'everyday-digital-essentials',
                         'summary' => 'Get comfortable with the tools you use every day, from files and browsers to video calls.',
-                        'instructor' => 'Sam Rivera',
                         'level' => 'Beginner',
                         'duration' => 80,
                         'lessons' => [
@@ -35,7 +35,6 @@ class LearningContentSeeder extends Seeder
                         'title' => 'Stay safe online',
                         'slug' => 'stay-safe-online',
                         'summary' => 'Learn to protect your accounts and recognize the messages that deserve a second look.',
-                        'instructor' => 'Maya Chen',
                         'level' => 'Beginner',
                         'duration' => 65,
                         'lessons' => [
@@ -56,7 +55,6 @@ class LearningContentSeeder extends Seeder
                         'title' => 'Design thinking in practice',
                         'slug' => 'design-thinking-in-practice',
                         'summary' => 'Use a people-first process to understand a problem and turn ideas into better experiences.',
-                        'instructor' => 'Jordan Ellis',
                         'level' => 'Intermediate',
                         'duration' => 95,
                         'lessons' => [
@@ -69,7 +67,6 @@ class LearningContentSeeder extends Seeder
                         'title' => 'Visual storytelling',
                         'slug' => 'visual-storytelling',
                         'summary' => 'Combine layout, color, and type to make information easier to understand and remember.',
-                        'instructor' => 'Taylor Brooks',
                         'level' => 'All levels',
                         'duration' => 75,
                         'lessons' => [
@@ -90,7 +87,6 @@ class LearningContentSeeder extends Seeder
                         'title' => 'Focus & better habits',
                         'slug' => 'focus-and-better-habits',
                         'summary' => 'Build realistic routines to protect your focus and make steady progress on what matters.',
-                        'instructor' => 'Avery Patel',
                         'level' => 'All levels',
                         'duration' => 70,
                         'lessons' => [
@@ -103,7 +99,6 @@ class LearningContentSeeder extends Seeder
                         'title' => 'Communicate with confidence',
                         'slug' => 'communicate-with-confidence',
                         'summary' => 'Share ideas clearly, listen actively, and make everyday collaboration a little easier.',
-                        'instructor' => 'Morgan James',
                         'level' => 'Beginner',
                         'duration' => 85,
                         'lessons' => [
@@ -132,9 +127,18 @@ class LearningContentSeeder extends Seeder
                     ['slug' => $courseData['slug']],
                     [
                         ...$courseData,
+                        'instructor' => '',
                         'learning_module_id' => $module->id,
                         'duration_minutes' => $durationMinutes,
                         'sequence' => $courseOrder,
+                    ],
+                );
+                $section = CourseSection::query()->updateOrCreate(
+                    ['course_id' => $course->id, 'slug' => 'course-content'],
+                    [
+                        'title' => 'Course content',
+                        'description' => 'Lessons and learning activities for this course.',
+                        'sequence' => 0,
                     ],
                 );
 
@@ -145,6 +149,7 @@ class LearningContentSeeder extends Seeder
                     Lesson::query()->updateOrCreate(
                         ['course_id' => $course->id, 'slug' => str($title)->slug()->toString()],
                         [
+                            'course_section_id' => $section->id,
                             'title' => $title,
                             'summary' => $summary,
                             'content' => implode("\n\n", $paragraphs),

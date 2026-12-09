@@ -14,10 +14,10 @@ type Props = {
 };
 
 const accents: Record<string, string> = {
-    blue: 'from-emerald-50 to-green-100',
-    orange: 'from-emerald-50 to-green-100',
-    green: 'from-emerald-50 to-teal-100',
-    indigo: 'from-emerald-50 to-green-100',
+    blue: 'from-accent to-accent',
+    orange: 'from-accent to-accent',
+    green: 'from-accent to-accent',
+    indigo: 'from-accent to-accent',
 };
 
 export default function LearningModulePage({ module, courses }: Props) {
@@ -32,7 +32,7 @@ export default function LearningModulePage({ module, courses }: Props) {
             <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 lg:px-10">
                 <Link
                     href="/modules"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" /> All modules
                 </Link>
@@ -41,19 +41,19 @@ export default function LearningModulePage({ module, courses }: Props) {
                 >
                     <div
                         aria-hidden="true"
-                        className="absolute -top-20 -right-5 size-64 rounded-full border-[40px] border-white/50"
+                        className="absolute -top-20 -right-5 size-64 rounded-full border-[40px] border-primary-foreground/50"
                     />
                     <div className="relative max-w-2xl">
-                        <p className="text-sm font-semibold text-slate-600">
+                        <p className="text-sm font-semibold text-muted-foreground">
                             Learning module
                         </p>
-                        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
                             {module.title}
                         </h1>
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+                        <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
                             {module.description}
                         </p>
-                        <div className="mt-6 flex items-center gap-5 text-sm font-medium text-slate-600">
+                        <div className="mt-6 flex items-center gap-5 text-sm font-medium text-muted-foreground">
                             <span className="flex items-center gap-2">
                                 <BookOpen className="size-4" />
                                 {courses.length} courses
@@ -67,10 +67,10 @@ export default function LearningModulePage({ module, courses }: Props) {
                 </section>
                 <section className="mt-9">
                     <div className="mb-5">
-                        <p className="text-xs font-semibold tracking-[0.15em] text-emerald-800 uppercase">
+                        <p className="text-xs font-semibold tracking-[0.15em] text-primary uppercase">
                             Choose your next step
                         </p>
-                        <h2 className="mt-1.5 text-xl font-semibold text-slate-900">
+                        <h2 className="mt-1.5 text-xl font-semibold text-foreground">
                             Courses in this module
                         </h2>
                     </div>
@@ -81,14 +81,14 @@ export default function LearningModulePage({ module, courses }: Props) {
                             ))}
                         </div>
                     ) : (
-                        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+                        <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
                             Courses for this module are coming soon.
                         </p>
                     )}
                 </section>
                 <Link
                     href="/courses"
-                    className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-900"
+                    className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary"
                 >
                     Browse all courses <ArrowRight className="size-4" />
                 </Link>

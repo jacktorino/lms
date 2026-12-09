@@ -12,15 +12,34 @@ use Illuminate\Support\Carbon;
  * @property int $course_id
  * @property int $user_id
  * @property Carbon $enrolled_at
+ * @property int $progress
+ * @property string $status
+ * @property Carbon|null $date_enrolled
  * @property-read Course $course
  * @property-read User $user
  */
-#[Fillable(['course_id', 'user_id', 'enrolled_at'])]
+#[Fillable([
+    'course_id',
+    'user_id',
+    'enrolled_at',
+    'progress',
+    'status',
+    'date_enrolled',
+    'modality',
+    'class_id',
+    'subject',
+    'section',
+    'schedule',
+])]
 class CourseEnrollment extends Model
 {
     protected function casts(): array
     {
-        return ['enrolled_at' => 'datetime'];
+        return [
+            'enrolled_at' => 'datetime',
+            'date_enrolled' => 'datetime',
+            'progress' => 'integer',
+        ];
     }
 
     /**

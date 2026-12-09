@@ -20,7 +20,6 @@ class DashboardController extends Controller
             'stats' => [
                 'users' => User::query()->count(),
                 'students' => User::query()->where('role', 'student')->count(),
-                'teachers' => User::query()->where('role', 'teacher')->count(),
                 'courses' => Course::query()->count(),
                 'modules' => CourseSection::query()->count(),
                 'lessons' => Lesson::query()->count(),

@@ -1,4 +1,4 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     FileSpreadsheet,
     KeyRound,
@@ -20,10 +20,11 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 
-type UserRole = 'admin' | 'teacher' | 'student';
+type UserRole = 'admin' | 'student';
 type AdminUser = {
     id: number;
     name: string;
+    message_url: string | null;
     email: string;
     role: UserRole;
     student_no: string | null;
@@ -120,7 +121,7 @@ type CreatedCredentials = {
 };
 
 const fieldClass =
-    'mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10';
+    'mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10';
 
 export default function UsersPage({ users, mailbox, errors }: Props) {
     const { auth } = usePage<Props>().props;
@@ -281,39 +282,39 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
             <Head title="Manage users" />
             <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 lg:px-10">
                 <div className="flex items-start gap-4">
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800">
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
                         <ShieldCheck className="size-6" />
                     </span>
                     <div>
-                        <p className="text-sm font-semibold text-emerald-800">
+                        <p className="text-sm font-semibold text-primary">
                             Administration
                         </p>
-                        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">
+                        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
                             User management
                         </h1>
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
                             Create accounts, assign roles, update details, and
                             remove users from the LMS.
                         </p>
                     </div>
                 </div>
 
-                <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                <section className="mt-7 rounded-2xl border border-border bg-card p-5 sm:p-6">
                     <div className="flex items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-800">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-info/10 text-info">
                             <Mail className="size-5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                            <h2 className="font-semibold text-slate-900">
+                            <h2 className="font-semibold text-foreground">
                                 Organization email
                             </h2>
-                            <p className="mt-1 text-sm leading-6 text-slate-500">
+                            <p className="mt-1 text-sm leading-6 text-muted-foreground">
                                 {mailbox.connected
                                     ? `Connected as ${mailbox.email}. Student credentials are sent from this mailbox through Microsoft Graph.`
                                     : `Connect the organization mailbox for ${mailbox.sender_email} to send student credentials.`}
                             </p>
                             {mailbox.connected_at && (
-                                <p className="mt-1 text-xs text-slate-400">
+                                <p className="mt-1 text-xs text-muted-foreground">
                                     Connected {mailbox.connected_at}
                                 </p>
                             )}
@@ -324,8 +325,8 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                 aria-disabled={!mailbox.configured}
                                 className={`inline-flex h-10 items-center justify-center rounded-xl px-3 text-sm font-semibold ${
                                     mailbox.configured
-                                        ? 'bg-[#174b33] text-white hover:bg-[#103b28]'
-                                        : 'cursor-not-allowed bg-slate-100 text-slate-400'
+                                        ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                                        : 'cursor-not-allowed bg-muted text-muted-foreground'
                                 }`}
                                 onClick={(event) => {
                                     if (!mailbox.configured) {
@@ -347,7 +348,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                             { preserveScroll: true },
                                         )
                                     }
-                                    className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                                    className="inline-flex h-10 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold text-foreground hover:bg-background"
                                 >
                                     {testMailForm.processing
                                         ? 'Sending test email…'
@@ -357,22 +358,25 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                         </div>
                     </div>
                     {!mailbox.configured && (
-                        <p className="mt-3 text-sm text-amber-700">
+                        <p className="mt-3 text-sm text-warning">
                             Configure MSGRAPH_TENANT_ID, MSGRAPH_CLIENT_ID,
                             MSGRAPH_CLIENT_SECRET, MSGRAPH_REDIRECT_URI, and
                             MAIL_FROM_EMAIL in the server environment first.
                         </p>
                     )}
                     {errors?.mailbox && (
-                        <p role="alert" className="mt-3 text-sm text-red-600">
+                        <p
+                            role="alert"
+                            className="mt-3 text-sm text-destructive"
+                        >
                             {errors.mailbox}
                         </p>
                     )}
-                    <p className="mt-3 text-xs leading-5 break-all text-slate-500">
+                    <p className="mt-3 text-xs leading-5 break-all text-muted-foreground">
                         This is the exact callback URI configured for this
                         environment. Register this exact value as a Web redirect
                         URI in Entra:{' '}
-                        <code className="text-slate-700">
+                        <code className="text-foreground">
                             {mailbox.callback_url}
                         </code>
                         . Grant delegated Mail.Send, User.Read, and
@@ -380,16 +384,16 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                     </p>
                 </section>
 
-                <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                <section className="mt-7 rounded-2xl border border-border bg-card p-5 sm:p-6">
                     <div className="flex items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
                             <FileSpreadsheet className="size-5" />
                         </span>
                         <div>
-                            <h2 className="font-semibold text-slate-900">
+                            <h2 className="font-semibold text-foreground">
                                 Import student roster
                             </h2>
-                            <p className="mt-1 text-sm leading-6 text-slate-500">
+                            <p className="mt-1 text-sm leading-6 text-muted-foreground">
                                 Upload the University roster as an .xlsx file.
                                 Student accounts use EMAIL to sign in; each
                                 receives a unique temporary password and must
@@ -401,7 +405,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                         onSubmit={importRoster}
                         className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
                     >
-                        <label className="flex-1 text-sm font-medium text-slate-700">
+                        <label className="flex-1 text-sm font-medium text-foreground">
                             Excel workbook (.xlsx)
                             <input
                                 type="file"
@@ -421,7 +425,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                             disabled={
                                 importForm.processing || !mailbox.connected
                             }
-                            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#174b33] px-4 text-sm font-semibold text-white hover:bg-[#103b28] disabled:opacity-60"
+                            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                         >
                             <Upload className="size-4" />
                             {importForm.processing
@@ -429,7 +433,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                 : 'Import students'}
                         </button>
                     </form>
-                    <p className="mt-3 text-xs leading-5 text-slate-500">
+                    <p className="mt-3 text-xs leading-5 text-muted-foreground">
                         Required headers: STUDENT NO., LAST NAME, FIRST NAME,
                         MIDDLE NAME, DATE ENROLLED, STATUS, MODALITY, CLASS ID,
                         SUBJECT, SECTION, SCHEDULE, EMAIL, DISPLAY NAME. Only
@@ -437,12 +441,15 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                         credentials.
                     </p>
                     {importForm.errors.file && (
-                        <p role="alert" className="mt-2 text-sm text-red-600">
+                        <p
+                            role="alert"
+                            className="mt-2 text-sm text-destructive"
+                        >
                             {importForm.errors.file}
                         </p>
                     )}
                     {importReport && (
-                        <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+                        <div className="mt-4 rounded-xl bg-background p-4 text-sm text-foreground">
                             <p className="font-semibold">
                                 Imported {importReport.imported}; emailed{' '}
                                 {importReport.emailed}; skipped{' '}
@@ -451,7 +458,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                 {importReport.email_failures}.
                             </p>
                             {importReport.issues.length > 0 && (
-                                <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-slate-600">
+                                <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-muted-foreground">
                                     {importReport.issues.map((issue, index) => (
                                         <li key={`${index}-${issue}`}>
                                             {issue}
@@ -475,10 +482,10 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                 >
                     <SheetContent
                         side="right"
-                        className="w-full gap-0 overflow-y-auto border-l border-slate-200 bg-white p-0 sm:max-w-[50vw]"
+                        className="w-full gap-0 overflow-y-auto border-l border-border bg-card p-0 sm:max-w-[50vw]"
                     >
-                        <SheetHeader className="border-b border-slate-100 px-7 py-6">
-                            <SheetTitle className="text-xl text-slate-900">
+                        <SheetHeader className="border-b border-border px-7 py-6">
+                            <SheetTitle className="text-xl text-foreground">
                                 {createdCredentials
                                     ? createdCredentials.action === 'reset'
                                         ? 'Password reset'
@@ -500,25 +507,25 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                             className="space-y-6 px-7 py-6"
                         >
                             {createdCredentials ? (
-                                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-                                    <div className="flex items-center gap-2 font-semibold text-emerald-950">
+                                <div className="rounded-2xl border border-primary/30 bg-accent p-4">
+                                    <div className="flex items-center gap-2 font-semibold text-primary">
                                         <KeyRound className="size-4" />
                                         {createdCredentials.action === 'reset'
                                             ? 'New temporary password'
                                             : 'Account created — save the temporary password'}
                                     </div>
-                                    <p className="mt-2 text-sm text-emerald-900">
+                                    <p className="mt-2 text-sm text-primary">
                                         {createdCredentials.name} (
                                         {createdCredentials.email}) must change
                                         this password at first login.
                                     </p>
-                                    <code className="mt-3 block rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono text-base font-semibold tracking-wider text-slate-900 select-all">
+                                    <code className="mt-3 block rounded-lg border border-primary/30 bg-card px-3 py-2 font-mono text-base font-semibold tracking-wider text-foreground select-all">
                                         {createdCredentials.password}
                                     </code>
                                 </div>
                             ) : (
                                 <div className="grid gap-5 md:grid-cols-2">
-                                    <label className="text-sm font-medium text-slate-700">
+                                    <label className="text-sm font-medium text-foreground">
                                         Name
                                         <input
                                             required
@@ -533,7 +540,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                             className={fieldClass}
                                         />
                                     </label>
-                                    <label className="text-sm font-medium text-slate-700">
+                                    <label className="text-sm font-medium text-foreground">
                                         Email
                                         <input
                                             required
@@ -549,7 +556,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                             className={fieldClass}
                                         />
                                     </label>
-                                    <label className="text-sm font-medium text-slate-700">
+                                    <label className="text-sm font-medium text-foreground">
                                         Role
                                         <select
                                             value={form.data.role}
@@ -565,15 +572,12 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                             <option value="student">
                                                 Student
                                             </option>
-                                            <option value="teacher">
-                                                Teacher
-                                            </option>
                                             <option value="admin">Admin</option>
                                         </select>
                                     </label>
                                     {!editingUserId && (
-                                        <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 md:col-span-2">
-                                            <KeyRound className="size-5 shrink-0 text-emerald-800" />
+                                        <div className="flex items-center gap-3 rounded-xl bg-background p-4 text-sm text-muted-foreground md:col-span-2">
+                                            <KeyRound className="size-5 shrink-0 text-primary" />
                                             The system generates an 8-character
                                             password with uppercase and
                                             lowercase letters, a number, and a
@@ -585,23 +589,23 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                             {Object.keys(form.errors).length > 0 && (
                                 <div
                                     role="alert"
-                                    className="text-sm text-red-600"
+                                    className="text-sm text-destructive"
                                 >
                                     {Object.values(form.errors).join(' ')}
                                 </div>
                             )}
-                            <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+                            <div className="flex justify-end gap-3 border-t border-border pt-5">
                                 <button
                                     type="button"
                                     onClick={cancelEditing}
-                                    className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                                    className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-background"
                                 >
                                     {createdCredentials ? 'Done' : 'Cancel'}
                                 </button>
                                 {!createdCredentials && (
                                     <button
                                         disabled={form.processing}
-                                        className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#174b33] px-4 text-sm font-semibold text-white hover:bg-[#103b28] disabled:opacity-60"
+                                        className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                                     >
                                         <UserPlus className="size-4" />
                                         {form.processing
@@ -616,13 +620,13 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                     </SheetContent>
                 </Sheet>
 
-                <section className="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <section className="mt-7 overflow-hidden rounded-2xl border border-border bg-card">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
                         <div className="flex items-center gap-2">
-                            <UsersRound className="size-4 text-slate-500" />
-                            <h2 className="font-semibold text-slate-900">
+                            <UsersRound className="size-4 text-muted-foreground" />
+                            <h2 className="font-semibold text-foreground">
                                 All users{' '}
-                                <span className="ml-1 text-sm font-normal text-slate-500">
+                                <span className="ml-1 text-sm font-normal text-muted-foreground">
                                     ({users.length})
                                 </span>
                             </h2>
@@ -631,18 +635,18 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                             <button
                                 type="button"
                                 onClick={startCreating}
-                                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#174b33] px-3 text-sm font-semibold text-white hover:bg-[#103b28]"
+                                className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                             >
                                 <UserPlus className="size-4" />
                                 Add user
                             </button>
                             <details className="relative">
-                                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-background">
                                     <SlidersHorizontal className="size-4" />
                                     Customize columns
                                 </summary>
-                                <div className="absolute right-0 z-10 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
-                                    <label className="block text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                                <div className="absolute right-0 z-10 mt-2 w-72 rounded-xl border border-border bg-card p-4 shadow-lg">
+                                    <label className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                                         First column
                                         <select
                                             value={primaryField}
@@ -668,14 +672,14 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                         </select>
                                     </label>
                                     <fieldset className="mt-4">
-                                        <legend className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                                        <legend className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                                             Show columns
                                         </legend>
                                         <div className="mt-2 max-h-56 space-y-2 overflow-y-auto">
                                             {rosterFields.map((field) => (
                                                 <label
                                                     key={field.key}
-                                                    className="flex items-center gap-2 text-sm text-slate-700"
+                                                    className="flex items-center gap-2 text-sm text-foreground"
                                                 >
                                                     <input
                                                         type="checkbox"
@@ -707,14 +711,14 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                                                       ),
                                                             )
                                                         }
-                                                        className="size-4 rounded border-slate-300 accent-emerald-800"
+                                                        className="size-4 rounded border-border accent-emerald-800"
                                                     />
                                                     {field.label}
                                                 </label>
                                             ))}
                                         </div>
                                     </fieldset>
-                                    <p className="mt-3 text-xs text-slate-500">
+                                    <p className="mt-3 text-xs text-muted-foreground">
                                         Role and Created are always shown. Your
                                         column choices are saved in this
                                         browser.
@@ -729,7 +733,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                                 defaultVisibleFields,
                                             );
                                         }}
-                                        className="mt-3 text-xs font-semibold text-emerald-800 hover:text-emerald-950"
+                                        className="mt-3 text-xs font-semibold text-primary hover:text-primary"
                                     >
                                         Reset columns
                                     </button>
@@ -739,7 +743,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[700px] text-left text-sm">
-                            <thead className="bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                            <thead className="bg-background text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                                 <tr>
                                     <th className="px-5 py-3">
                                         {
@@ -768,13 +772,13 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-border">
                                 {users.map((user) => {
                                     const isSelf = user.id === auth.user?.id;
                                     return (
                                         <tr key={user.id}>
                                             <td className="px-5 py-4">
-                                                <p className="font-semibold text-slate-900">
+                                                <p className="font-semibold text-foreground">
                                                     {user[primaryField] ||
                                                         user.name ||
                                                         '—'}
@@ -789,7 +793,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                                 .map((key) => (
                                                     <td
                                                         key={key}
-                                                        className="px-5 py-4 text-slate-600"
+                                                        className="px-5 py-4 text-muted-foreground"
                                                     >
                                                         {user[key] || '—'}
                                                     </td>
@@ -798,21 +802,30 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                                 <span
                                                     className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${
                                                         user.role === 'admin'
-                                                            ? 'bg-violet-50 text-violet-800'
-                                                            : user.role ===
-                                                                'teacher'
-                                                              ? 'bg-sky-50 text-sky-800'
-                                                              : 'bg-emerald-50 text-emerald-800'
+                                                            ? 'bg-info/10 text-info'
+                                                            : 'bg-accent text-primary'
                                                     }`}
                                                 >
                                                     {user.role}
                                                 </span>
                                             </td>
-                                            <td className="px-5 py-4 text-slate-500">
+                                            <td className="px-5 py-4 text-muted-foreground">
                                                 {user.created_at ?? '—'}
                                             </td>
                                             <td className="px-5 py-4">
                                                 <div className="flex justify-end gap-1">
+                                                    {user.message_url && (
+                                                        <Link
+                                                            href={
+                                                                user.message_url
+                                                            }
+                                                            aria-label={`Message ${user.name}`}
+                                                            title="Message student"
+                                                            className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-info/10 hover:text-info"
+                                                        >
+                                                            <Mail className="size-4" />
+                                                        </Link>
+                                                    )}
                                                     <button
                                                         type="button"
                                                         disabled={isSelf}
@@ -821,7 +834,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                                         }
                                                         aria-label={`Reset password for ${user.name}`}
                                                         title="Reset password"
-                                                        className="inline-flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-amber-50 hover:text-amber-800 disabled:cursor-not-allowed disabled:opacity-30"
+                                                        className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-warning/10 hover:text-warning disabled:cursor-not-allowed disabled:opacity-30"
                                                     >
                                                         <KeyRound className="size-4" />
                                                     </button>
@@ -831,7 +844,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                                             startEditing(user)
                                                         }
                                                         aria-label={`Edit ${user.name}`}
-                                                        className="inline-flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-emerald-50 hover:text-emerald-800"
+                                                        className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-primary"
                                                     >
                                                         <Pencil className="size-4" />
                                                     </button>
@@ -842,7 +855,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                                             deleteUser(user)
                                                         }
                                                         aria-label={`Delete ${user.name}`}
-                                                        className="inline-flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-30"
+                                                        className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30"
                                                     >
                                                         <Trash2 className="size-4" />
                                                     </button>
@@ -855,7 +868,7 @@ export default function UsersPage({ users, mailbox, errors }: Props) {
                                     <tr>
                                         <td
                                             colSpan={6}
-                                            className="px-5 py-12 text-center text-slate-500"
+                                            className="px-5 py-12 text-center text-muted-foreground"
                                         >
                                             No users found.
                                         </td>

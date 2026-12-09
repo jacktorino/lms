@@ -27,5 +27,9 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(LearningContentSeeder::class);
+
+        if (app()->environment(['local', 'testing'])) {
+            $this->call(DemoCourseEnrollmentSeeder::class);
+        }
     }
 }
